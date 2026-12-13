@@ -7,6 +7,9 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import express from "express";
 import helmet from "helmet";
 import { AuthGuard, AuthProvider } from "./auth/auth";
+import { FinanceController } from "./finance/controller";
+import { FinanceService } from "./finance/service";
+import { FinanceAnalytics } from "./finance/analytics";
 import { Database } from "./database/database";
 import { AccountService } from "./users/account.service";
 import { DeletionReconciler } from "./privacy/reconcile";
@@ -26,6 +29,7 @@ import { correlation, HttpErrors } from "./common/http";
   imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
   controllers: [
     HealthController,
+    FinanceController,
     UsersController,
     ProfileController,
     PreferencesController,
@@ -34,6 +38,8 @@ import { correlation, HttpErrors } from "./common/http";
   ],
   providers: [
     Database,
+    FinanceService,
+    FinanceAnalytics,
     AuthProvider,
     AuthGuard,
     AccountService,
@@ -61,8 +67,8 @@ async function bootstrap() {
   app.use(express.json({ limit: "24kb" }));
   app.enableCors({
     origin: env.origins,
-    methods: ["GET", "PATCH", "PUT", "POST"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    methods: ["GET", "PATCH", "PUT", "POST", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
     exposedHeaders: ["X-Request-ID"],
   });
   app.setGlobalPrefix("api/v1");

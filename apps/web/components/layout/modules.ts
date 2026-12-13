@@ -25,6 +25,16 @@ export const modules = {
     "Keep track of the accounts you choose to record.",
     WalletCards,
   ],
+  liabilities: [
+    "Liabilities",
+    "Review manually recorded credit and loans.",
+    WalletCards,
+  ],
+  analytics: [
+    "Analytics",
+    "Explore recorded balances, cash flow and spending.",
+    ChartPie,
+  ],
   budgets: [
     "Budgets",
     "Plan monthly spending across your priorities.",

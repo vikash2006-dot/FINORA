@@ -6,9 +6,11 @@
     "start": "node dist/main.js",
     "build": "prisma generate && tsc",
     "typecheck": "prisma generate && tsc --project tsconfig.verify.json",
-    "lint": "eslint src tests prisma/seed.ts",
+    "lint": "eslint src tests prisma/*.ts",
     "test": "jest --runInBand",
     "db:migrate": "bash ../../scripts/prisma.sh migrate deploy",
+    "finance:reconcile": "tsx prisma/finance-reconcile.ts",
+    "finance:perf": "tsx prisma/finance-perf.ts",
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {

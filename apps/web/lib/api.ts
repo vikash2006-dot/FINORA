@@ -15,6 +15,7 @@ export async function api<T>(
   path: string,
   method = "GET",
   data?: unknown,
+  extraHeaders?: Record<string, string>,
 ): Promise<T> {
   if (!authConfigured())
     throw new ApiError(503, "Authentication is unavailable.");
@@ -34,6 +35,7 @@ export async function api<T>(
         headers: {
           Authorization: `Bearer ${session.access_token}`,
           "Content-Type": "application/json",
+          ...extraHeaders,
         },
         body: data === undefined ? undefined : JSON.stringify(data),
       },

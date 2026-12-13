@@ -7,3 +7,5 @@ NestJS owns account provisioning, validation, onboarding and privacy state. The 
 FastAPI runs separately. Its routes expose health, readiness and version on a local listener only. Agent roles, a provider protocol, a synthetic-only privacy gate and Decimal-based tool signatures establish future integration points. Approving a stored AI preference does not activate a provider or cause data transfer. Gemini and Ollama can be integrated by implementing and explicitly configuring reviewed providers in a future phase.
 
 Phase 2 can add accounts, transactions and categories within NestJS, followed by budgets, goals, investments, liabilities, subscriptions and insights. Use deterministic calculations and explicit ownership for those models. Vector search can be added through a separate reviewed migration when there is an approved embedding workflow.
+
+Phase 2 adds a financial controller, posting service, pure posting rules and read-model analytics inside NestJS. PostgreSQL remains the ledger source of truth, and FastAPI exposes a typed future reader contract without a data connection. See [financial engine](financial-engine.md) and [ledger](ledger.md).

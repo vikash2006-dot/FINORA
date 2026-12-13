@@ -43,7 +43,7 @@ Stop the foreground application with Ctrl+C, then run `pnpm stop` to stop local 
 | `.github/workflows`                       | Build, test, dependency and secret checks                                                                  |
 | `docs` and `scripts`                      | Architecture, local operation and tooling                                                                  |
 
-The live workspace provides verified accounts, seven-step onboarding, profile and theme settings, per-feature consent, export and deletion. The sample dashboard uses fictional data rendered independently of personal records. Module routes for transactions, accounts, budgets, goals, investments, AI Companion, Simulator, Health Score, Insights and Learn describe planned functionality.
+The live workspace provides verified accounts, seven-step onboarding, profile and theme settings, per-feature consent, export and deletion. The sample dashboard uses fictional data rendered independently of personal records. Accounts, transactions, liabilities and analytics use the financial engine. Budgets, goals, investment intelligence, AI Companion, Simulator, Health Score, Insights and Learn remain planned.
 
 ## Engineering guides
 
@@ -56,3 +56,7 @@ The live workspace provides verified accounts, seven-step onboarding, profile an
 - [Phase 1 implementation report](docs/phase-1-report.md)
 
 Phase 2 is the Core Financial Engine, including user-owned accounts, categorised transactions and derived balances. Phase 1 legal pages and branding are provisional. Production requires deployment hardening, operational retention and recovery procedures, and professional legal review.
+
+## Phase 2 financial engine
+
+The dashboard, Accounts, Transactions, Liabilities and Analytics views use the INR ledger. Apply the additive migration with `pnpm db:migrate`. The [finance guide](docs/financial-engine.md), [testing guide](docs/financial-testing.md) and [Phase 2 report](docs/phase-2-report.md) document behavior and verification.

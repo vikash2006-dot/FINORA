@@ -1,3 +1,8 @@
+import {
+  AccountsScreen,
+  LiveOverview,
+  TransactionsScreen,
+} from "@/components/finance/screens";
 import { notFound } from "next/navigation";
 import { modules } from "@/components/layout/modules";
 import { accountState, api } from "@/lib/api";
@@ -5,11 +10,24 @@ import { Settings } from "@/components/forms/settings";
 
 export default async function ModulePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ module: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { module } = await params;
   if (!Object.hasOwn(modules, module) || module === "overview") notFound();
+  if (module === "accounts" || module === "liabilities")
+    return (
+      <AccountsScreen
+        search={await searchParams}
+        liabilities={module === "liabilities"}
+      />
+    );
+  if (module === "transactions")
+    return <TransactionsScreen search={await searchParams} />;
+  if (module === "analytics")
+    return <LiveOverview search={await searchParams} analytics />;
   if (module === "settings" || module === "vault") {
     const state = await accountState();
     const email =

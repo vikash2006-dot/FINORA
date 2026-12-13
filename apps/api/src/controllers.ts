@@ -228,6 +228,27 @@ export class PrivacyController {
     return this.accounts.withAccount(identity, async (tx, userId) => ({
       email: identity.email,
       ...(await this.accounts.state(tx, userId)),
+      finance: {
+        currency: "INR",
+        accounts: await tx.ledgerAccount.findMany({
+          where: { userId },
+          omit: { userId: true },
+        }),
+        categories: await tx.financeCategory.findMany({
+          where: { userId },
+          omit: { userId: true },
+        }),
+        rules: await tx.financeRule.findMany({
+          where: { userId },
+          omit: { userId: true },
+        }),
+        journals: await tx.financialJournal.findMany({
+          where: { userId },
+          omit: { userId: true },
+          include: { entries: { omit: { userId: true } } },
+          orderBy: [{ effectiveDate: "asc" }, { id: "asc" }],
+        }),
+      },
       consentHistory: await tx.consent.findMany({
         where: { userId },
         orderBy: { sequence: "asc" },

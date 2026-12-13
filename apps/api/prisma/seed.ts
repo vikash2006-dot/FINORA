@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { FinanceService } from "../src/finance/service";
 import { loadEnv } from "../src/config/env";
 
 async function seed() {
@@ -61,7 +62,7 @@ async function seed() {
   const completedAt = new Date();
   const db = new PrismaClient();
   try {
-    await db.user.upsert({
+    const account = await db.user.upsert({
       where: { authProviderId: identity.id },
       update: {},
       create: {
@@ -94,6 +95,92 @@ async function seed() {
         },
       },
     });
+    if (process.env.FINORA_SEED_FINANCE === "1") {
+      const finance = new FinanceService();
+      await db.$transaction(async (tx) => {
+        const [owner] = await tx.$queryRaw<
+          { status: string }[]
+        >`SELECT status FROM users WHERE id=${account.id}::uuid FOR UPDATE`;
+        if (owner?.status !== "active")
+          throw new Error("The synthetic account is unavailable.");
+        await finance.operation(
+          tx,
+          account.id,
+          "synthetic_financial_seed",
+          "local-fixture-v1",
+          { version: 1 },
+          async () => {
+            if (
+              await tx.ledgerAccount.count({
+                where: {
+                  userId: account.id,
+                  classification: { in: ["asset", "liability"] },
+                },
+              })
+            )
+              throw new Error(
+                "The synthetic profile already has manually entered accounts.",
+              );
+            const today = await finance.today(tx, account.id);
+            const cash = await finance.createAccount(tx, account.id, {
+              name: "Synthetic savings",
+              kind: "savings",
+              currency: "INR",
+              opening: "50000.00",
+              openingDate: today,
+            });
+            const wallet = await finance.createAccount(tx, account.id, {
+              name: "Synthetic wallet",
+              kind: "cash",
+              currency: "INR",
+              opening: "0",
+              openingDate: today,
+            });
+            const card = await finance.createAccount(tx, account.id, {
+              name: "Synthetic credit card",
+              kind: "credit_card",
+              currency: "INR",
+              opening: "0",
+              openingDate: today,
+              metadata: { creditLimit: "20000.00" },
+            });
+            await finance.post(tx, account.id, {
+              kind: "income",
+              accountId: cash.id,
+              amount: "40000.00",
+              date: today,
+              merchant: "Synthetic employer",
+              tags: [],
+            });
+            await finance.post(tx, account.id, {
+              kind: "expense",
+              accountId: cash.id,
+              amount: "2000.00",
+              date: today,
+              merchant: "Synthetic groceries",
+              tags: [],
+            });
+            await finance.post(tx, account.id, {
+              kind: "transfer",
+              accountId: cash.id,
+              destinationId: wallet.id,
+              amount: "1000.00",
+              date: today,
+              tags: [],
+            });
+            await finance.post(tx, account.id, {
+              kind: "card_purchase",
+              accountId: card.id,
+              amount: "5000.00",
+              date: today,
+              merchant: "Synthetic shop",
+              tags: [],
+            });
+            return { id: cash.id };
+          },
+        );
+      });
+    }
     console.log("The isolated synthetic development profile is ready.");
   } finally {
     await db.$disconnect();

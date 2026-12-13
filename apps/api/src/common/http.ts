@@ -40,7 +40,7 @@ const failures: Record<number, [string, string]> = {
   404: ["NOT_FOUND", "The requested resource could not be found."],
   409: [
     "CONFLICT",
-    "Your account or onboarding state changed. Refresh and try again.",
+    "This request conflicts with existing records or a previous submission.",
   ],
   413: [
     "PAYLOAD_TOO_LARGE",

@@ -31,3 +31,7 @@ Use `pnpm build`, `pnpm lint`, `pnpm typecheck` and `pnpm audit` for verificatio
 The optional Compose configuration runs the FINORA application containers on the local Supabase Docker network. Run setup and migrations on the host first. Stop the host application services, then use `docker-compose up --build`. Setup writes the restricted container database URL. For an existing local environment, set `FINORA_COMPOSE_DATABASE_URL` to a copy of `DATABASE_URL` with host and port `supabase_db_finora:5432`.
 
 To seed an isolated synthetic profile, provide a local-only password via the `FINORA_SEED_PASSWORD` environment variable and run `FINORA_SEED_EMAIL=finora-seed@example.com pnpm db:seed`. The seed command only connects to loopback development services.
+
+Apply the additive finance migration with `pnpm db:migrate`. Existing accounts, onboarding and privacy preferences remain available after the migration. Run `pnpm finance:perf` for the rollback-only synthetic benchmark. See [financial verification](financial-testing.md).
+
+Run `pnpm finance:reconcile` to count incomplete or unbalanced journals without changing records. Set `FINORA_SEED_EMAIL=finora-seed-phase2@example.com` and supply `FINORA_SEED_PASSWORD` in your environment before running `pnpm finance:seed`. Finance fixtures are opt-in and isolated to the marked local synthetic Auth account.

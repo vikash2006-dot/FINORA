@@ -28,6 +28,11 @@ model User {
   consents      Consent[]
   auditLogs     AuditLog[]
   deletionRequest AccountDeletionRequest?
+  financeAccounts LedgerAccount[]
+  financeJournals FinancialJournal[]
+  financeCategories FinanceCategory[]
+  financeOperations FinanceOperation[]
+
   @@map("users")
 }
 
@@ -128,4 +133,138 @@ model AccountDeletionRequest {
   completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
   failureReasonCode String? @map("failure_reason_code")
   @@map("account_deletion_requests")
+}
+
+enum LedgerClass {
+  asset
+  liability
+  income
+  expense
+  equity
+}
+
+enum LedgerDirection {
+  debit
+  credit
+}
+
+model LedgerAccount {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classification LedgerClass
+  kind String
+  name String
+  currency String @default("INR")
+  institution String?
+  description String?
+  colour String?
+  metadata Json @default("{}")
+  availableFrom DateTime? @map("available_from") @db.Date
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  entries LedgerEntry[]
+  counterpartJournals FinancialJournal[] @relation("Counterpart")
+  categories FinanceCategory[]
+  @@unique([userId, id])
+  @@unique([userId, id, currency])
+  @@index([userId, classification, archivedAt])
+  @@map("ledger_accounts")
+}
+
+model FinanceCategory {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ledgerAccountId String @map("ledger_account_id") @db.Uuid
+  ledgerAccount LedgerAccount @relation(fields: [userId, ledgerAccountId], references: [userId, id], onDelete: Cascade)
+  name String
+  normalizedName String @map("normalized_name")
+  classification LedgerClass
+  system Boolean @default(false)
+  colour String?
+  icon String?
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  journals FinancialJournal[]
+  rules FinanceRule[]
+  @@unique([userId, id])
+  @@unique([userId, classification, normalizedName])
+  @@map("transaction_categories")
+}
+
+model FinanceRule {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+  category FinanceCategory @relation(fields: [userId, categoryId], references: [userId, id], onDelete: Cascade)
+  merchantPattern String @map("merchant_pattern")
+  priority Int @default(0)
+  enabled Boolean @default(true)
+  @@index([userId, enabled, priority])
+  @@map("categorisation_rules")
+}
+
+model FinancialJournal {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind String
+  currency String @default("INR")
+  effectiveDate DateTime @map("effective_date") @db.Date
+  categoryId String? @map("category_id") @db.Uuid
+  category FinanceCategory? @relation(fields: [userId, categoryId], references: [userId, id], onDelete: NoAction)
+  merchant String?
+  description String?
+  tags String[] @default([])
+  source String @default("manual")
+  originalId String? @map("original_id") @db.Uuid
+  original FinancialJournal? @relation("Refund", fields: [userId, originalId], references: [userId, id], onDelete: NoAction)
+  refunds FinancialJournal[] @relation("Refund")
+  reversalOfId String? @map("reversal_of_id") @db.Uuid
+  reversalOf FinancialJournal? @relation("Reversal", fields: [userId, reversalOfId], references: [userId, id], onDelete: NoAction)
+  reversal FinancialJournal? @relation("Reversal")
+  replacementOfId String? @map("replacement_of_id") @db.Uuid
+  replacementOf FinancialJournal? @relation("Replacement", fields: [userId, replacementOfId], references: [userId, id], onDelete: NoAction)
+  replacement FinancialJournal? @relation("Replacement")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  sealed Boolean @default(false)
+  counterpartId String? @map("counterpart_id") @db.Uuid
+  counterpart LedgerAccount? @relation("Counterpart", fields: [userId, counterpartId, currency], references: [userId, id, currency], onDelete: NoAction)
+  entries LedgerEntry[]
+  @@unique([userId, id])
+  @@unique([userId, id, currency])
+  @@unique([userId, reversalOfId])
+  @@unique([userId, replacementOfId])
+  @@index([userId, effectiveDate, id])
+  @@index([userId, originalId])
+  @@map("journal_transactions")
+}
+
+model LedgerEntry {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  journalId String @map("journal_id") @db.Uuid
+  ledgerAccountId String @map("ledger_account_id") @db.Uuid
+  currency String @default("INR")
+  journal FinancialJournal @relation(fields: [userId, journalId, currency], references: [userId, id, currency], onDelete: Cascade)
+  ledgerAccount LedgerAccount @relation(fields: [userId, ledgerAccountId, currency], references: [userId, id, currency], onDelete: NoAction)
+  direction LedgerDirection
+  amount Decimal @db.Decimal(16, 2)
+  @@index([userId, journalId])
+  @@index([journalId])
+  @@index([userId, ledgerAccountId])
+  @@map("ledger_entries")
+}
+
+model FinanceOperation {
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  operation String
+  key String
+  fingerprint String
+  result Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@id([userId, operation, key])
+  @@map("financial_operations")
 }

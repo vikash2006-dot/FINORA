@@ -1,3 +1,4 @@
+import { verifyFinance } from "./financial-scenarios";
 import { randomUUID } from "node:crypto";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
@@ -142,9 +143,17 @@ test("verified account can resume onboarding, manage preferences, export, and de
 
   const access = await token(request, email);
   const headers = { Authorization: `Bearer ${access}` };
+  const financialAccountId = await verifyFinance(
+    page,
+    request,
+    apiBase,
+    access,
+  );
+  await page.goto("/dashboard/settings");
   const exported = await request.get(`${apiBase}/privacy/export`, { headers });
   expect(exported.ok()).toBe(true);
   const record = await exported.json();
+  expect(record.finance.journals.length).toBeGreaterThan(10);
   expect(record.profile.fullName).toBe("Asha Test");
   expect(record.financial.estimatedMonthlyIncome).toBe("10000.25");
   expect(record.financial.estimatedMonthlyExpenses).toBeNull();
@@ -166,6 +175,23 @@ test("verified account can resume onboarding, manage preferences, export, and de
     await expect(isolatedPage).toHaveURL(/\/onboarding$/);
     const otherToken = await token(request, secondEmail);
     const otherHeaders = { Authorization: `Bearer ${otherToken}` };
+    expect(
+      (
+        await request.get(`${apiBase}/accounts/${financialAccountId}`, {
+          headers: otherHeaders,
+        })
+      ).status(),
+    ).toBe(404);
+    const crossUserWrite = await request.post(`${apiBase}/transactions`, {
+      headers: { ...otherHeaders, "Idempotency-Key": randomUUID() },
+      data: {
+        kind: "expense",
+        accountId: financialAccountId,
+        amount: "1.00",
+        date: "2025-06-15",
+      },
+    });
+    expect(crossUserWrite.status()).toBe(404);
     const otherExport = await request.get(`${apiBase}/privacy/export`, {
       headers: otherHeaders,
     });
@@ -173,6 +199,7 @@ test("verified account can resume onboarding, manage preferences, export, and de
     const otherData = await otherExport.json();
     expect(otherData.profile.fullName).toBe("Second Test");
     expect(otherData.financial).toBeNull();
+    expect(otherData.finance.journals).toEqual([]);
     expect(otherData.consentHistory).toEqual([]);
     const cleanup = await request.post(`${apiBase}/privacy/account-deletion`, {
       headers: otherHeaders,
