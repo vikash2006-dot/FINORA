@@ -1,0 +1,38 @@
+import { notFound } from "next/navigation";
+import { modules } from "@/components/layout/modules";
+import { accountState, api } from "@/lib/api";
+import { Settings } from "@/components/forms/settings";
+
+export default async function ModulePage({
+  params,
+}: {
+  params: Promise<{ module: string }>;
+}) {
+  const { module } = await params;
+  if (!Object.hasOwn(modules, module) || module === "overview") notFound();
+  if (module === "settings" || module === "vault") {
+    const state = await accountState();
+    const email =
+      module === "settings"
+        ? (await api<{ email: string }>("/users/me")).email
+        : undefined;
+    return (
+      <Settings
+        initial={state}
+        email={email}
+        privacyOnly={module === "vault"}
+      />
+    );
+  }
+  const [name, detail, Icon] = modules[module as keyof typeof modules];
+  return (
+    <section className="panel placeholder">
+      <span className="feature-icon">
+        <Icon size={24} />
+      </span>
+      <p className="eyebrow">COMING SOON</p>
+      <h1>{name}</h1>
+      <p className="muted">{detail}</p>
+    </section>
+  );
+}

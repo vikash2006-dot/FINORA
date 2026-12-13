@@ -1,0 +1,58 @@
+name: FINORA verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pnpm install --frozen-lockfile
+      - run: python -m venv services/ai/.venv && services/ai/.venv/bin/pip install -r services/ai/requirements.txt pip-audit
+      - run: pnpm lint && pnpm typecheck && pnpm build
+      - run: pnpm --filter @finora/api test && pnpm test:ai
+      - run: pnpm --filter @finora/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - name: Local account integration
+        run: |
+          pnpm exec supabase start >/tmp/finora-supabase.log 2>&1
+          node scripts/configure-local.mjs
+          pnpm dev >/tmp/finora-services.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if pnpm health; then break; fi
+            sleep 3
+          done
+          pnpm health
+          set -a
+          source .env
+          set +a
+          FINORA_TEST_WEB_URL=http://localhost:3000 FINORA_TEST_AUTH_KEY="$SUPABASE_PUBLISHABLE_KEY" pnpm test:e2e
+      - if: always()
+        run: pnpm exec supabase stop
+  dependency-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pnpm audit --audit-level high
+      - run: pip install pip-audit && pip-audit -r services/ai/requirements.txt
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.0 git --redact /repo

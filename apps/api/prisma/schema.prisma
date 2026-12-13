@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("MIGRATION_DATABASE_URL")
+}
+
+enum AccountStatus {
+  active
+  deleting
+}
+
+model User {
+  id            String @id @default(uuid()) @db.Uuid
+  authProviderId String @unique @map("auth_provider_id") @db.Uuid
+  email         String @unique
+  status        AccountStatus @default(active)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  profile       UserProfile?
+  financial     FinancialProfile?
+  objectives    FinancialObjective[]
+  preferences   UserPreference?
+  progress      OnboardingProgress?
+  consents      Consent[]
+  auditLogs     AuditLog[]
+  deletionRequest AccountDeletionRequest?
+  @@map("users")
+}
+
+model UserProfile {
+  userId                String @id @map("user_id") @db.Uuid
+  user                  User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName              String @map("full_name")
+  ageRange              String? @map("age_range")
+  occupation            String?
+  preferredCurrency     String @default("INR") @map("preferred_currency")
+  timezone              String @default("Asia/Kolkata")
+  financialExperience   String? @map("financial_experience")
+  onboardingCompletedAt DateTime? @map("onboarding_completed_at") @db.Timestamptz(3)
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  @@map("user_profiles")
+}
+
+model FinancialProfile {
+  id                       String @id @default(uuid()) @db.Uuid
+  userId                   String @unique @map("user_id") @db.Uuid
+  user                     User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  estimatedMonthlyIncome   Decimal? @map("estimated_monthly_income") @db.Decimal(16, 2)
+  estimatedMonthlyExpenses Decimal? @map("estimated_monthly_expenses") @db.Decimal(16, 2)
+  estimatedSavings         Decimal? @map("estimated_savings") @db.Decimal(16, 2)
+  estimatedOutstandingDebt Decimal? @map("estimated_outstanding_debt") @db.Decimal(16, 2)
+  currency                 String
+  source                   String @default("onboarding_estimate")
+  createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  @@map("financial_profiles")
+}
+
+model FinancialObjective {
+  id            String @id @default(uuid()) @db.Uuid
+  userId        String @map("user_id") @db.Uuid
+  user          User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  objectiveType String @map("objective_type")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@unique([userId, objectiveType])
+  @@map("financial_objectives")
+}
+
+model UserPreference {
+  userId                  String @id @map("user_id") @db.Uuid
+  user                    User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme                   String @default("system")
+  language                String @default("en-IN")
+  notificationPreferences Json @default("{}") @map("notification_preferences")
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  @@map("user_preferences")
+}
+
+model OnboardingProgress {
+  userId      String @id @map("user_id") @db.Uuid
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentStep Int @default(1) @map("current_step")
+  completedSteps Int[] @default([]) @map("completed_steps")
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  @@map("onboarding_progress")
+}
+
+model Consent {
+  id        String @id @default(uuid()) @db.Uuid
+  sequence  BigInt @unique @default(autoincrement())
+  userId    String @map("user_id") @db.Uuid
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  granted   Boolean
+  version   String @default("phase1-v1")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@index([userId, type, sequence])
+  @@map("consent_history")
+}
+
+model AuditLog {
+  id String @id @default(uuid()) @db.Uuid
+  userId String? @map("user_id") @db.Uuid
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action String
+  resourceType String @map("resource_type")
+  resourceId String? @map("resource_id") @db.Uuid
+  safeMetadata Json @default("{}") @map("safe_metadata")
+  requestId String? @map("request_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}
+
+model AccountDeletionRequest {
+  id String @id @default(uuid()) @db.Uuid
+  userId String? @unique @map("user_id") @db.Uuid
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status String @default("pending")
+  requestedAt DateTime @default(now()) @map("requested_at") @db.Timestamptz(3)
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+  failureReasonCode String? @map("failure_reason_code")
+  @@map("account_deletion_requests")
+}

@@ -1,0 +1,9 @@
+# Security
+
+The public browser and client-supplied values are untrusted. All private API paths require an online Supabase Auth user check for the exact bearer token, plus issuer, audience, expiry and subject checks. Ownership is derived from the verified subject. Credential-based deletion uses a recent password authentication claim and a separate confirmation. Supabase rate limits credentials and NestJS applies an in-process HTTP request limit. Local sessions use a 15-minute access-token lifetime and refresh-token rotation. Session revocation follows Supabase access-token semantics and should be tested against the deployment's provider version.
+
+The web app uses HTTP-only SSR authentication cookies and HTTPS-only flags in an HTTPS environment. Next.js Server Actions apply origin checking to cookie-backed mutations. REST writes require an explicit bearer token and CORS uses an exact allowlist. The web sets a nonce-based script CSP, with no external script allowlists, and includes framing, MIME, referrer and permissions controls. Helmet supplies API response headers. Production HTTPS configuration enables HSTS.
+
+Prisma parameterises queries, user-controlled fields pass strict validation, and HTTP logs omit routes, headers, payloads and exception contents. The runtime database role is separate from the migration role. Server-only configuration contains the privileged Auth credential. Phase 1's AI service has no financial data ingress and is bound to loopback during ordinary development.
+
+Before serving production, provision encrypted storage, backups and transport, ensure proxy and app settings agree on HTTPS, and use trusted-edge distributed rate limiting. Assign operational access controls, monitor security events, test restore and deletion procedures, rotate keys, and apply a retention policy. Review authorization under concurrency, provider session revocation and operational threat assumptions in the deployed environment.

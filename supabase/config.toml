@@ -1,0 +1,56 @@
+project_id = "finora"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[studio]
+enabled = false
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = false
+
+[realtime]
+enabled = false
+
+[analytics]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback", "http://localhost:3000/auth/callback?flow=recovery"]
+jwt_expiry = 900
+enable_signup = true
+enable_anonymous_sign_ins = false
+minimum_password_length = 12
+enable_refresh_token_rotation = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true
+max_frequency = "2s"
+
+[auth.email.template.confirmation]
+subject = "Verify your FINORA email"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your FINORA password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.rate_limit]
+email_sent = 30

@@ -1,0 +1,29 @@
+{
+  "name": "finora",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm --filter @finora/api test && pnpm test:ai && pnpm test:e2e",
+    "ai:dev": "bash scripts/ai-dev.sh",
+    "test:ai": "cd services/ai && .venv/bin/python -m pytest",
+    "test:e2e": "pnpm --filter @finora/web test",
+    "format": "prettier --write .",
+    "setup": "bash scripts/setup.sh",
+    "deps:up": "pnpm exec supabase start",
+    "db:migrate": "pnpm --filter @finora/api db:migrate",
+    "db:seed": "pnpm --filter @finora/api db:seed",
+    "stop": "pnpm exec supabase stop",
+    "health": "bash scripts/health.sh"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "supabase": "^2.67.1"
+  }
+}

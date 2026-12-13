@@ -1,0 +1,42 @@
+{
+  "name": "@finora/api",
+  "private": true,
+  "scripts": {
+    "dev": "bash ../../scripts/api-dev.sh",
+    "start": "node dist/main.js",
+    "build": "prisma generate && tsc",
+    "typecheck": "prisma generate && tsc --project tsconfig.verify.json",
+    "lint": "eslint src tests prisma/seed.ts",
+    "test": "jest --runInBand",
+    "db:migrate": "bash ../../scripts/prisma.sh migrate deploy",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.11",
+    "@nestjs/core": "^11.1.11",
+    "@nestjs/platform-express": "^11.1.11",
+    "@nestjs/swagger": "^11.2.5",
+    "@nestjs/throttler": "^6.5.0",
+    "@prisma/client": "6.19.3",
+    "@supabase/supabase-js": "^2.89.0",
+    "express": "^5.2.1",
+    "helmet": "^8.1.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.2.1",
+    "dotenv": "^17.2.3",
+    "@finora/shared-types": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.19.3",
+    "@types/jest": "^30.0.0",
+    "eslint": "^9.39.2",
+    "jest": "^30.2.0",
+    "ts-jest": "^29.4.6",
+    "typescript-eslint": "^8.50.0",
+    "prisma": "6.19.3",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3"
+  }
+}

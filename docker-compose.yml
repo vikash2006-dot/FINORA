@@ -1,0 +1,49 @@
+# PostgreSQL and Auth are provided by the official local Supabase stack.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node.Dockerfile
+    command:
+      [
+        "pnpm",
+        "--filter",
+        "@finora/web",
+        "exec",
+        "next",
+        "dev",
+        "--hostname",
+        "0.0.0.0",
+      ]
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://api:4000/api/v1
+      NEXT_PUBLIC_SUPABASE_URL: http://supabase_kong_finora:8000
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+    networks: [default, supabase]
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node.Dockerfile
+    command: ["pnpm", "--filter", "@finora/api", "dev"]
+    ports: ["127.0.0.1:4000:4000"]
+    environment:
+      BIND_HOST: 0.0.0.0
+      DATABASE_URL: ${FINORA_COMPOSE_DATABASE_URL}
+      SUPABASE_URL: http://supabase_kong_finora:8000
+      SUPABASE_JWT_ISSUER: ${SUPABASE_JWT_ISSUER}
+      SUPABASE_JWT_AUDIENCE: authenticated
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+    networks: [default, supabase]
+  ai:
+    build: ./services/ai
+    environment:
+      AI_PROVIDER: mock
+    ports: ["127.0.0.1:8000:8000"]
+
+networks:
+  supabase:
+    external: true
+    name: supabase_network_finora
