@@ -18,7 +18,7 @@ The restricted API role posts under the existing per-owner lock. Database trigge
 
 The first authenticated deletion test found a cross-reference that PostgreSQL checked before the ledger cascade finished. A follow-up migration deferred those checks to transaction end. The browser lifecycle then passed. SQL checks returned zero pending deletions, linked completion receipts and orphaned journals at verification time.
 
-## Financial reference scenario
+## Earlier browser fixture
 
 The browser suite ran a scenario with an opening balance, income, expense, transfer, card purchase, card repayment, loan disbursement, principal and interest repayment, and partial refund. Before the additional concurrency and correction cases, the expected and observed values matched.
 
@@ -38,6 +38,39 @@ The browser suite ran a scenario with an opening balance, income, expense, trans
 | Net cash movement | ₹1,29,000.00 | ₹1,29,000.00 |
 
 The additional cases covered credit balances after card overpayment and refund, equivalent decimal retries, concurrent capped refunds, corrections and voids, search, archive and restore, category suggestions, export, and cross-user read and write rejection.
+
+## Original master-prompt reference scenario
+
+The closing verification posted all nine events through the authenticated local API for one synthetic user on 15 June 2025. The cash wallet, credit card and loan started at zero. The reporting period was 1–30 June 2025.
+
+1. Open savings with ₹50,000.
+2. Record ₹40,000 salary in savings.
+3. Record a ₹5,000 bank expense.
+4. Transfer ₹10,000 from savings to the cash wallet.
+5. Record a ₹3,000 credit card purchase.
+6. Repay ₹3,000 from savings to the card.
+7. Record a ₹1,00,000 loan disbursement into savings.
+8. Repay ₹5,000 from savings, allocated as ₹4,000 principal and ₹1,000 interest.
+9. Refund ₹1,000 to savings against the original ₹5,000 bank expense.
+
+| Metric                                       |     Expected |     Observed |
+| -------------------------------------------- | -----------: | -----------: |
+| Bank balance                                 | ₹1,68,000.00 | ₹1,68,000.00 |
+| Cash balance                                 |   ₹10,000.00 |   ₹10,000.00 |
+| Credit card liability                        |        ₹0.00 |        ₹0.00 |
+| Loan liability                               |   ₹96,000.00 |   ₹96,000.00 |
+| Total assets                                 | ₹1,78,000.00 | ₹1,78,000.00 |
+| Total liabilities                            |   ₹96,000.00 |   ₹96,000.00 |
+| Net worth                                    |   ₹82,000.00 |   ₹82,000.00 |
+| Income                                       |   ₹40,000.00 |   ₹40,000.00 |
+| Net expenses                                 |    ₹8,000.00 |    ₹8,000.00 |
+| Savings                                      |   ₹32,000.00 |   ₹32,000.00 |
+| Savings rate                                 |       80.00% |       80.00% |
+| Net cash movement excluding opening balances | ₹1,28,000.00 | ₹1,28,000.00 |
+
+All nine sealed INR journals balanced individually across 19 ledger entries. Debits and credits each totalled ₹2,17,000.00, with an aggregate difference of ₹0.00. The synthetic account was deleted after verification.
+
+The earlier browser fixture used a ₹2,000 bank expense and a ₹5,000 card purchase and repayment. Compared with the master prompt, the bank expense was ₹3,000 lower and the card repayment was ₹2,000 higher. The fixture therefore left ₹1,000 more in savings and recorded ₹1,000 less in net expenses, accounting for the differences in cash movement, assets, net worth, savings and the savings rate. The exact fixture passed with the existing financial logic.
 
 ## Verification
 

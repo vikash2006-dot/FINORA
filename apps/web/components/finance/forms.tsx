@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { usePrivacy } from "@/components/workspace/privacy";
 import { Button } from "@/components/ui/button";
 import {
   accountTypes,
@@ -36,11 +37,18 @@ export function FinanceForm({
   prepare?: (data: FormData) => Input;
   confirmation?: string;
 }) {
+  const { hidden } = usePrivacy();
   const router = useRouter();
   const [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
     [failed, setFailed] = useState(false);
   const submission = useRef<{ fingerprint: string; key: string } | null>(null);
+  if (hidden)
+    return (
+      <p className="private-placeholder">
+        Turn off privacy mode to edit financial records.
+      </p>
+    );
   return (
     <form
       method="post"
@@ -355,16 +363,20 @@ export function TransactionForm({
   categories,
   today,
   item,
+  initialKind,
 }: {
   accounts: Account[];
   categories: Category[];
   today: string;
   item?: Activity;
+  initialKind?: string;
 }) {
   const [kind, setKind] = useState<keyof typeof eventTypes>(
     item?.kind && Object.hasOwn(eventTypes, item.kind)
       ? (item.kind as keyof typeof eventTypes)
-      : "expense",
+      : initialKind && Object.hasOwn(eventTypes, initialKind)
+        ? (initialKind as keyof typeof eventTypes)
+        : "expense",
   );
   const assets = accounts.filter(
       (account) => account.classification === "asset" && !account.archivedAt,

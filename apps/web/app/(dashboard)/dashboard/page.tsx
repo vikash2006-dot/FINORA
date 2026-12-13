@@ -1,8 +1,22 @@
 import Link from "next/link";
-import { DemoChart } from "@/components/shared/demo-chart";
 import { buttonClass } from "@/components/ui/button";
 import { LiveOverview } from "@/components/finance/screens";
+import { FinanceChart } from "@/components/finance/charts";
+import { PrivateRegion, PrivateValue } from "@/components/workspace/privacy";
 import { inr } from "@/lib/finance";
+
+const accounts = [
+  ["Savings account", "142500"],
+  ["Cash wallet", "5000"],
+  ["Fixed deposit", "45000"],
+  ["Credit card balance", "3000"],
+  ["Loan principal", "15000"],
+];
+const trends = [
+  { date: "Apr", income: "42000", expenses: "26000" },
+  { date: "May", income: "39000", expenses: "24000" },
+  { date: "Jun", income: "48000", expenses: "29000" },
+];
 
 export default async function Overview({
   searchParams,
@@ -15,7 +29,7 @@ export default async function Overview({
     <div className="finance-stack">
       <div className="section-top overview-top">
         <div>
-          <p className="eyebrow">FINORA OVERVIEW</p>
+          <p className="eyebrow">FICTIONAL EXAMPLE</p>
           <h1>Demo workspace</h1>
           <p className="muted">All values are fictional demonstration data.</p>
         </div>
@@ -23,65 +37,126 @@ export default async function Overview({
           Back to my overview
         </Link>
       </div>
+      <section className="net-worth-panel">
+        <div className="worth-summary">
+          <div>
+            <h2>Recorded net worth</h2>
+            <p className="worth-value">
+              <PrivateValue>{inr("174500")}</PrivateValue>
+            </p>
+          </div>
+          <dl className="worth-breakdown">
+            <div>
+              <dt>Assets</dt>
+              <dd>
+                <PrivateValue>{inr("192500")}</PrivateValue>
+              </dd>
+            </div>
+            <div>
+              <dt>Liabilities</dt>
+              <dd>
+                <PrivateValue>{inr("18000")}</PrivateValue>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
       <div className="stat-grid">
         {[
-          ["Net worth", "174500"],
           ["Monthly income", "48000"],
           ["Monthly expenses", "29000"],
           ["Monthly savings", "19000"],
         ].map(([name, value]) => (
           <article className="panel stat" key={name}>
             <span>{name}</span>
-            <strong>{inr(value)}</strong>
-            <small>Demo amount</small>
+            <strong>
+              <PrivateValue>{inr(value)}</PrivateValue>
+            </strong>
           </article>
         ))}
       </div>
-      <div className="overview-grid">
-        <article className="panel overview-panel">
-          <h2>Cash flow</h2>
-          <DemoChart />
-        </article>
-        <article className="panel overview-panel">
+      <div className="overview-grid finance-grid">
+        <section className="panel finance-panel">
+          <h2>Income and expenses</h2>
+          <FinanceChart
+            points={trends}
+            series={[
+              {
+                key: "income",
+                label: "Income",
+                colour: "var(--chart-primary)",
+              },
+              {
+                key: "expenses",
+                label: "Expenses",
+                colour: "var(--chart-secondary)",
+              },
+            ]}
+            description="Synthetic income and expenses for three months"
+          />
+        </section>
+        <section className="panel finance-panel">
+          <h2>Accounts and liabilities</h2>
+          <ul className="demo-list">
+            {accounts.map(([name, value]) => (
+              <li key={name}>
+                {name}
+                <strong>
+                  <PrivateValue>{inr(value)}</PrivateValue>
+                </strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="panel finance-panel">
           <h2>Spending breakdown</h2>
           <ul className="demo-list">
-            <li>
-              Housing <strong>₹14,000</strong>
-            </li>
-            <li>
-              Food <strong>₹7,500</strong>
-            </li>
-            <li>
-              Other <strong>₹7,500</strong>
-            </li>
+            {[
+              ["Housing", "14000"],
+              ["Food", "7500"],
+              ["Other", "7500"],
+            ].map(([name, value]) => (
+              <li key={name}>
+                {name}
+                <strong>
+                  <PrivateValue>{inr(value)}</PrivateValue>
+                </strong>
+              </li>
+            ))}
           </ul>
-        </article>
-        <article className="panel overview-panel">
-          <h2>Financial goals</h2>
-          <p>Emergency fund · ₹45,000 of ₹75,000</p>
-          <progress
-            value={60}
-            max={100}
-            aria-label="Demo emergency fund progress"
-          />
-        </article>
-        <article className="panel overview-panel">
-          <h2>Recent transactions</h2>
+        </section>
+        <section className="panel finance-panel">
+          <h2>Recent sample transactions</h2>
           <ul className="demo-list">
             <li>
-              Groceries <strong>−₹1,850</strong>
+              Salary{" "}
+              <strong>
+                <PrivateValue>{inr("48000")}</PrivateValue>
+              </strong>
             </li>
             <li>
-              Transit pass <strong>−₹900</strong>
+              Groceries · card purchase{" "}
+              <strong>
+                <PrivateValue>{inr("1850")}</PrivateValue>
+              </strong>
+            </li>
+            <li>
+              Transit pass{" "}
+              <strong>
+                <PrivateValue>{inr("900")}</PrivateValue>
+              </strong>
             </li>
           </ul>
-        </article>
-        <article className="panel overview-panel">
-          <h2>AI insights</h2>
-          <p>
-            Example insight · Your sample income increased from May to June.
-          </p>
-        </article>
+        </section>
+        <section className="panel finance-panel">
+          <h2>Sample observation</h2>
+          <PrivateRegion>
+            <p className="muted">
+              Monthly income increased by ₹9,000 from May to June in this
+              example.
+            </p>
+          </PrivateRegion>
+        </section>
       </div>
     </div>
   );

@@ -60,3 +60,7 @@ Phase 2 is the Core Financial Engine, including user-owned accounts, categorised
 ## Phase 2 financial engine
 
 The dashboard, Accounts, Transactions, Liabilities and Analytics views use the INR ledger. Apply the additive migration with `pnpm db:migrate`. The [finance guide](docs/financial-engine.md), [testing guide](docs/financial-testing.md) and [Phase 2 report](docs/phase-2-report.md) document behavior and verification.
+
+## Phase 3 workspace
+
+The protected workspace groups financial and future tools, adds temporary financial privacy mode, and provides interactive charts with exact data tables. See the [design system](docs/design-system.md), [frontend architecture](docs/frontend-architecture.md) and [Phase 3 report](docs/phase-3-report.md).

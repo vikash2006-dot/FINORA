@@ -78,7 +78,7 @@ test("verified account can resume onboarding, manage preferences, export, and de
   await page.getByLabel("Full name").fill("Asha Rao");
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByLabel("Confirm password").fill(password);
+  await page.getByLabel("Confirm password", { exact: true }).fill(password);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/verify-email$/);
@@ -236,7 +236,7 @@ test("verified account can resume onboarding, manage preferences, export, and de
   await expect(page).toHaveURL(/\/reset-password$/);
   const newPassword = "isolated-finora-test-password-02";
   await page.getByLabel("Password", { exact: true }).fill(newPassword);
-  await page.getByLabel("Confirm password").fill(newPassword);
+  await page.getByLabel("Confirm password", { exact: true }).fill(newPassword);
   await page.getByRole("button", { name: "Update password" }).click();
   await expect(page).toHaveURL(/\/sign-in\?reason=reset$/);
   await page.getByLabel("Email address").fill(email);

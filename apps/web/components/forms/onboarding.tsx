@@ -89,12 +89,34 @@ export function Onboarding({ initial }: { initial: OnboardingState }) {
           </Button>
         </form>
       </div>
-      <progress value={step} max={7} aria-label="Onboarding progress" />
+      <ol className="wizard-stepper" aria-label="Onboarding steps">
+        {titles.map((title, index) => (
+          <li
+            key={title}
+            aria-current={step === index + 1 ? "step" : undefined}
+            data-complete={step > index + 1}
+          >
+            <span className="sr-only">{title}</span>
+          </li>
+        ))}
+      </ol>
+      <progress
+        className="sr-only"
+        value={step}
+        max={7}
+        aria-label="Onboarding progress"
+      />
       <h1>
         {titles[step - 1]}
         {step === 7 ? `, ${state.profile.fullName.split(" ")[0]}` : ""}
       </h1>
       <p className="muted">{descriptions[step - 1]}</p>
+      {step === 7 && (
+        <p className="notice">
+          Your overview is ready. Start by adding an account, or explore the
+          sample dashboard from there.
+        </p>
+      )}
       <form
         method="post"
         key={step}

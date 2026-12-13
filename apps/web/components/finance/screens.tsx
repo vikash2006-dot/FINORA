@@ -1,3 +1,13 @@
+import {
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
+  ChevronRight,
+  CreditCard,
+  Landmark,
+  Wallet,
+} from "lucide-react";
+import { PrivateRegion, PrivateValue } from "@/components/workspace/privacy";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { api, ApiError, accountState } from "@/lib/api";
@@ -68,7 +78,7 @@ function Panel({
   children,
   id,
 }: {
-  title: string;
+  title: React.ReactNode;
   children: React.ReactNode;
   id?: string;
 }) {
@@ -83,23 +93,39 @@ function Details({
   title,
   children,
   id,
+  open,
 }: {
   title: string;
+  open?: boolean;
   children: React.ReactNode;
   id?: string;
 }) {
   return (
-    <details className="panel finance-panel finance-disclosure" id={id}>
+    <details
+      className="panel finance-panel finance-disclosure"
+      id={id}
+      open={open}
+    >
       <summary>{title}</summary>
       {children}
     </details>
   );
 }
-function Metric({ title, value }: { title: string; value: string }) {
+function Metric({
+  title,
+  value,
+  sensitive = true,
+}: {
+  title: string;
+  value: string;
+  sensitive?: boolean;
+}) {
   return (
     <article className="panel stat">
       <span>{title}</span>
-      <strong>{value}</strong>
+      <strong>
+        {sensitive ? <PrivateValue>{value}</PrivateValue> : value}
+      </strong>
     </article>
   );
 }
@@ -115,7 +141,9 @@ function Breakdown({
       {items.slice(0, 12).map((item) => (
         <li key={item.name}>
           {item.name}
-          <strong>{inr(item.amount)}</strong>
+          <strong>
+            <PrivateValue>{inr(item.amount)}</PrivateValue>
+          </strong>
         </li>
       ))}
     </ul>
@@ -125,18 +153,34 @@ function Breakdown({
 }
 function AccountList({ accounts }: { accounts: Account[] }) {
   return accounts.length ? (
-    <ul className="finance-items">
+    <ul className="finance-items account-list">
       {accounts.map((account) => (
         <li key={account.id}>
           <Link href={`/dashboard/accounts/${account.id}`}>
-            <span>
+            <span className="record-icon" aria-hidden="true">
+              {account.classification === "liability" ? (
+                <CreditCard size={17} />
+              ) : account.kind === "cash" || account.kind === "wallet" ? (
+                <Wallet size={17} />
+              ) : (
+                <Landmark size={17} />
+              )}
+            </span>
+            <span className="record-name">
               <strong>{account.name}</strong>
               <small>
                 {accountTypes[account.kind]}
                 {account.archivedAt ? " · Archived" : ""}
               </small>
             </span>
-            <strong>{inr(account.balance)}</strong>
+            <strong>
+              <PrivateValue>{inr(account.balance)}</PrivateValue>
+            </strong>
+            <ChevronRight
+              className="record-chevron"
+              size={15}
+              aria-hidden="true"
+            />
           </Link>
         </li>
       ))}
@@ -151,20 +195,30 @@ function ActivityList({ items }: { items: Activity[] }) {
       {items.map((item) => (
         <li key={item.id}>
           <Link href={`/dashboard/transactions/${item.id}`}>
-            <span>
+            <span className="record-icon" aria-hidden="true">
+              {item.kind === "income" || item.kind === "refund" ? (
+                <ArrowDownLeft size={16} />
+              ) : item.kind === "expense" || item.kind === "card_purchase" ? (
+                <ArrowUpRight size={16} />
+              ) : (
+                <ArrowLeftRight size={16} />
+              )}
+            </span>
+            <span className="record-name">
               <strong>
                 {item.merchant || item.description || historyTypes[item.kind]}
               </strong>
               <small>
                 {item.date} · {historyTypes[item.kind]}
                 {item.category ? ` · ${item.category}` : ""}
+                {item.accounts[0] ? ` · ${item.accounts[0].name}` : ""}
                 {item.status === "reversed" ? " · Reversed" : ""}
               </small>
             </span>
             <strong
               className={item.kind === "income" ? "finance-income" : undefined}
             >
-              {inr(item.amount)}
+              <PrivateValue>{inr(item.amount)}</PrivateValue>
             </strong>
           </Link>
         </li>
@@ -172,6 +226,53 @@ function ActivityList({ items }: { items: Activity[] }) {
     </ul>
   ) : (
     <p className="empty">No recorded transactions match this view.</p>
+  );
+}
+function TransactionTable({ items }: { items: Activity[] }) {
+  if (!items.length) return <ActivityList items={items} />;
+  return (
+    <div className="desktop-transaction-table">
+      <table>
+        <caption className="sr-only">Recorded transactions</caption>
+        <thead>
+          <tr>
+            <th scope="col">Transaction</th>
+            <th scope="col">Date</th>
+            <th scope="col">Category</th>
+            <th scope="col">Account</th>
+            <th scope="col">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr key={item.id}>
+              <th scope="row">
+                <Link href={`/dashboard/transactions/${item.id}`}>
+                  {item.merchant || item.description || historyTypes[item.kind]}
+                </Link>
+                <small>
+                  {historyTypes[item.kind]}
+                  {item.status === "reversed" ? " · Reversed" : ""}
+                </small>
+                <small className="mobile-record-meta">
+                  {item.date}
+                  {item.category ? ` · ${item.category}` : ""}
+                </small>
+              </th>
+              <td>{item.date}</td>
+              <td>{item.category ?? "—"}</td>
+              <td>
+                {item.accounts.map((account) => account.name).join(" → ") ||
+                  "—"}
+              </td>
+              <td>
+                <PrivateValue>{inr(item.amount)}</PrivateValue>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 function ReportingFilter({ search }: { search: Search }) {
@@ -210,8 +311,27 @@ export async function LiveOverview({
 }) {
   const [state, data] = await Promise.all([
     accountState(),
-    api<Overview>(`/dashboard/overview?${params(search, reportKeys)}`),
+    api<Overview>(`/dashboard/overview?${params(search, reportKeys)}`).catch(
+      (error) => {
+        if (error instanceof ApiError && error.status === 400) return null;
+        throw error;
+      },
+    ),
   ]);
+  if (!data)
+    return (
+      <div className="finance-stack">
+        <h1>{analytics ? "Financial analytics" : "Overview"}</h1>
+        <p className="error" role="alert">
+          Choose both custom dates in order, ending today or earlier. Use a
+          period of up to one year.
+        </p>
+        <ReportingFilter search={search} />
+        <Link href={analytics ? "/dashboard/analytics" : "/dashboard"}>
+          Reset reporting period
+        </Link>
+      </div>
+    );
   return (
     <div className="finance-stack">
       <div className="section-top overview-top">
@@ -231,13 +351,13 @@ export async function LiveOverview({
         <div className="button-row">
           <Link
             className={buttonClass()}
-            href="/dashboard/transactions#add-transaction"
+            href="/dashboard/transactions?create=expense#add-transaction"
           >
             Add transaction
           </Link>
           <Link
             className={buttonClass({ variant: "outline" })}
-            href="/dashboard/accounts#add-account"
+            href="/dashboard/accounts?create=1#add-account"
           >
             Add account
           </Link>
@@ -251,6 +371,14 @@ export async function LiveOverview({
           )}
         </div>
       </div>
+      {analytics && (
+        <nav className="settings-nav" aria-label="Analytics sections">
+          <a href="#analytics-worth">Net worth</a>
+          <a href="#analytics-income">Income and expenses</a>
+          <a href="#analytics-spending">Spending</a>
+          <a href="#analytics-cash">Cash flow</a>
+        </nav>
+      )}
       <ReportingFilter search={search} />
       {!data.available ? (
         <Panel title="Start your financial overview">
@@ -261,10 +389,44 @@ export async function LiveOverview({
         </Panel>
       ) : (
         <>
-          <div className="stat-grid">
-            <Metric title="Net worth" value={inr(data.netWorth)} />
-            <Metric title="Total assets" value={inr(data.assets)} />
-            <Metric title="Total liabilities" value={inr(data.liabilities)} />
+          <section className="net-worth-panel" id="analytics-worth">
+            <div className="worth-summary">
+              <div>
+                <h2>Recorded net worth</h2>
+                <p className="worth-value">
+                  <PrivateValue>{inr(data.netWorth)}</PrivateValue>
+                </p>
+                <p className="worth-note">As of {data.period.to}</p>
+              </div>
+              <dl className="worth-breakdown">
+                <div>
+                  <dt>Assets</dt>
+                  <dd>
+                    <PrivateValue>{inr(data.assets)}</PrivateValue>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Liabilities</dt>
+                  <dd>
+                    <PrivateValue>{inr(data.liabilities)}</PrivateValue>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <FinanceChart
+              points={data.daily}
+              series={[
+                { key: "netWorth", label: "Net worth", colour: "#67e7b8" },
+              ]}
+              description="Recorded net worth at the end of each day"
+              variant="area"
+              quiet
+            />
+            <p className="worth-note">
+              Investment balances reflect manually recorded values.
+            </p>
+          </section>
+          <div className="stat-grid overview-metrics">
             <Metric title="Period income" value={inr(data.income)} />
             <Metric title="Net expenses" value={inr(data.expenses)} />
             <Metric title="Savings" value={inr(data.savings)} />
@@ -276,28 +438,66 @@ export async function LiveOverview({
                   : `${data.savingsRate}%`
               }
             />
+            <Metric title="Net cash movement" value={inr(data.cashMovement)} />
           </div>
+          {analytics &&
+            !search.from &&
+            !search.to &&
+            (!search.period || search.period === "current") &&
+            data.previousExpenses !== undefined &&
+            data.previousIncome !== undefined && (
+              <Panel title="Previous month comparison">
+                <p className="muted">
+                  Compare the current month to the previous full calendar month.
+                </p>
+                <Breakdown
+                  items={[
+                    {
+                      name: "Previous month income",
+                      amount: data.previousIncome,
+                    },
+                    {
+                      name: "Previous month net expenses",
+                      amount: data.previousExpenses,
+                    },
+                  ]}
+                  empty="No comparison values."
+                />
+                <p className="muted">
+                  Net spending change:{" "}
+                  <PrivateValue>
+                    {data.spendingChange == null
+                      ? "Unavailable"
+                      : `${data.spendingChange}%`}
+                  </PrivateValue>
+                </p>
+              </Panel>
+            )}
           <div className="overview-grid finance-grid">
-            <Panel title="Income and expenses">
+            <Panel title="Income and expenses" id="analytics-income">
               <FinanceChart
                 points={data.monthly}
                 series={[
-                  { key: "income", label: "Income", colour: "#10b981" },
-                  { key: "expenses", label: "Expenses", colour: "#64748b" },
+                  {
+                    key: "income",
+                    label: "Income",
+                    colour: "var(--chart-primary)",
+                  },
+                  {
+                    key: "expenses",
+                    label: "Expenses",
+                    colour: "var(--chart-secondary)",
+                  },
                 ]}
                 description="Recorded income and net expenses by month"
               />
             </Panel>
-            <Panel title="Net worth history">
-              <FinanceChart
-                points={data.daily}
-                series={[
-                  { key: "netWorth", label: "Net worth", colour: "#10b981" },
-                ]}
-                description="End-of-day net worth"
-              />
-            </Panel>
-            <Panel title="Cash flow">
+            <Panel title="Cash flow" id="analytics-cash">
+              <p className="muted">
+                Cash flow measures movement through cash-like accounts. Loans
+                and repayments can affect it separately from recognized income
+                and expenses.
+              </p>
               <Breakdown
                 items={[
                   { name: "Inflows", amount: data.inflows },
@@ -307,7 +507,10 @@ export async function LiveOverview({
                 empty="No recorded cash movement."
               />
             </Panel>
-            <Panel title="Spending by category">
+            <Panel title="Spending by category" id="analytics-spending">
+              <p className="muted">
+                Refunds reduce net spending and can make a category negative.
+              </p>
               <CategoryChart items={data.spending} />
               <Breakdown
                 items={data.spending}
@@ -352,7 +555,7 @@ export async function LiveOverview({
                       {
                         key: "expenses",
                         label: "Net expenses",
-                        colour: "#10b981",
+                        colour: "var(--chart-primary)",
                       },
                     ]}
                     description="Recorded net expenses by week"
@@ -377,26 +580,28 @@ export async function LiveOverview({
           <p className="muted">
             These estimates are kept separately from your ledger.
           </p>
-          <ul className="demo-list">
-            {[
-              ["Monthly income", state.financial.estimatedMonthlyIncome],
-              ["Monthly expenses", state.financial.estimatedMonthlyExpenses],
-              ["Savings", state.financial.estimatedSavings],
-              ["Outstanding debt", state.financial.estimatedOutstandingDebt],
-            ]
-              .filter(([, amount]) => amount !== null)
-              .map(([name, amount]) => (
-                <li key={name}>
-                  {name}
-                  <strong>
-                    {new Intl.NumberFormat("en-IN", {
-                      style: "currency",
-                      currency: state.financial!.currency,
-                    }).format(amount as `${number}`)}
-                  </strong>
-                </li>
-              ))}
-          </ul>
+          <PrivateRegion>
+            <ul className="demo-list">
+              {[
+                ["Monthly income", state.financial.estimatedMonthlyIncome],
+                ["Monthly expenses", state.financial.estimatedMonthlyExpenses],
+                ["Savings", state.financial.estimatedSavings],
+                ["Outstanding debt", state.financial.estimatedOutstandingDebt],
+              ]
+                .filter(([, amount]) => amount !== null)
+                .map(([name, amount]) => (
+                  <li key={name}>
+                    {name}
+                    <strong>
+                      {new Intl.NumberFormat("en-IN", {
+                        style: "currency",
+                        currency: state.financial!.currency,
+                      }).format(amount as `${number}`)}
+                    </strong>
+                  </li>
+                ))}
+            </ul>
+          </PrivateRegion>
         </Panel>
       )}
     </div>
@@ -435,6 +640,7 @@ export async function AccountsScreen({
         <Metric title="Liabilities" value={inr(report.liabilities)} />
         <Metric
           title="Active accounts"
+          sensitive={false}
           value={String(
             accounts.filter(
               (account) =>
@@ -444,7 +650,11 @@ export async function AccountsScreen({
           )}
         />
       </div>
-      <Details id="add-account" title="Add an account">
+      <Details
+        id="add-account"
+        title="Add an account"
+        open={search.create === "1" || undefined}
+      >
         <AccountForm today={date} />
       </Details>
       <form className="finance-filters" method="get">
@@ -508,15 +718,26 @@ export async function TransactionsScreen({ search }: { search: Search }) {
         <Metric title="Net expenses this month" value={inr(report.expenses)} />
       </div>
       {accounts.some((account) => !account.archivedAt) ? (
-        <Details id="add-transaction" title="Add a transaction">
+        <Details
+          id="add-transaction"
+          title="Add a transaction"
+          open={typeof search.create === "string" || undefined}
+        >
           <TransactionForm
+            key={String(search.create ?? "default")}
             accounts={accounts}
             categories={categories}
             today={date}
+            initialKind={
+              typeof search.create === "string" ? search.create : undefined
+            }
           />
         </Details>
       ) : (
-        <Link href="/dashboard/accounts#add-account" className={buttonClass()}>
+        <Link
+          href="/dashboard/accounts?create=1#add-account"
+          className={buttonClass()}
+        >
           Add your first account
         </Link>
       )}
@@ -576,7 +797,7 @@ export async function TransactionsScreen({ search }: { search: Search }) {
         </Link>
       </form>
       <Panel title={`Activity · ${activity.total}`}>
-        <ActivityList items={activity.items} />
+        <TransactionTable items={activity.items} />
         <div className="button-row">
           {activity.page > 1 && (
             <Link
@@ -837,7 +1058,13 @@ export async function AccountDetail({
         <ReportingFilter search={search} />
         <FinanceChart
           points={history.points}
-          series={[{ key: "balance", label: "Balance", colour: "#10b981" }]}
+          series={[
+            {
+              key: "balance",
+              label: "Balance",
+              colour: "var(--chart-primary)",
+            },
+          ]}
           description="Recorded end-of-day balance history"
         />
       </Panel>
@@ -887,11 +1114,12 @@ export async function TransactionDetail({ id }: { id: string }) {
     <div className="finance-stack">
       <Link href="/dashboard/transactions">← Transactions</Link>
       <h1>{historyTypes[item.kind]}</h1>
-      <Panel title={inr(item.amount)}>
+      <Panel title={<PrivateValue>{inr(item.amount)}</PrivateValue>}>
         <p>{item.merchant}</p>
         <p>
           {item.date} · {item.status}
           {item.category ? ` · ${item.category}` : ""}
+          {item.accounts[0] ? ` · ${item.accounts[0].name}` : ""}
         </p>
         <p className="muted">{item.description}</p>
         <p>{item.accounts.map((account) => account.name).join(" → ")}</p>

@@ -1,3 +1,5 @@
+import { CompanionPreview } from "@/components/workspace/companion";
+import Link from "next/link";
 import {
   AccountsScreen,
   LiveOverview,
@@ -28,12 +30,10 @@ export default async function ModulePage({
     return <TransactionsScreen search={await searchParams} />;
   if (module === "analytics")
     return <LiveOverview search={await searchParams} analytics />;
+  if (module === "companion") return <CompanionPreview />;
   if (module === "settings" || module === "vault") {
     const state = await accountState();
-    const email =
-      module === "settings"
-        ? (await api<{ email: string }>("/users/me")).email
-        : undefined;
+    const email = (await api<{ email: string }>("/users/me")).email;
     return (
       <Settings
         initial={state}
@@ -51,6 +51,9 @@ export default async function ModulePage({
       <p className="eyebrow">COMING SOON</p>
       <h1>{name}</h1>
       <p className="muted">{detail}</p>
+      <Link href="/dashboard" className="module-return">
+        Back to overview
+      </Link>
     </section>
   );
 }

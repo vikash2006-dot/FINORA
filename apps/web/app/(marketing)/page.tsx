@@ -26,24 +26,32 @@ const nav = [
 const features = [
   [
     "Financial overview",
-    "A private starting point for your estimates, objectives and preferences.",
+    "See recorded net worth, balances and changes over time in your own workspace.",
     WalletCards,
   ],
   [
-    "Spending & budgets",
-    "Planned tools to understand spending patterns and create a budget.",
+    "Spending & cash flow",
+    "Record expenses, refunds and transfers. See where your money went over a period.",
     ChartNoAxesCombined,
   ],
   [
-    "Goals & progress",
-    "Planned goal tracking for emergency funds, big purchases and more.",
+    "Cards & loans",
+    "Track outstanding balances and repayment history using entries you supply.",
     Target,
   ],
 ] as const;
 const faqs = [
   [
+    "Does FINORA move my money?",
+    "FINORA records payments you enter. Making transfers, paying bills and repaying loans still happens with your provider.",
+  ],
+  [
+    "Does FINORA provide investment advice?",
+    "The workspace reports values you enter and observations based on your records. Investment decisions are yours.",
+  ],
+  [
     "What can I do with FINORA today?",
-    "Create a verified account, set up your financial profile, record estimates and objectives, and manage your privacy choices.",
+    "Track accounts, spending, cards and loans with manual records. Review balances and trends from your own activity.",
   ],
   [
     "Do I need to connect a bank account?",
@@ -51,7 +59,7 @@ const faqs = [
   ],
   [
     "Is the dashboard preview real financial data?",
-    "The preview and sample dashboard use fictional figures. Your personal overview shows your onboarding estimates where available.",
+    "The preview and sample dashboard use fictional figures. Your personal dashboard uses your own ledger and labels any onboarding estimates separately.",
   ],
   [
     "Can I change my privacy preferences?",
@@ -145,6 +153,9 @@ function Preview() {
 export default function Home() {
   return (
     <main className="marketing" id="home">
+      <a className="skip-link" href="#features">
+        Skip to FINORA features
+      </a>
       <header className="marketing-header">
         <div className="wrap site-nav">
           <Brand />
@@ -180,7 +191,7 @@ export default function Home() {
       <section className="hero wrap">
         <div className="hero-copy">
           <p className="eyebrow">
-            <span className="status-dot" /> PERSONAL FINANCE, REIMAGINED
+            <span className="status-dot" /> PERSONAL FINANCE FOR INDIA
           </p>
           <h1>
             Your Money.
@@ -190,9 +201,9 @@ export default function Home() {
             <em>Your AI.</em>
           </h1>
           <p className="hero-description">
-            Meet FINORA, your intelligent personal finance companion designed to
-            help you understand your money, build better financial habits and
-            plan your future with confidence.
+            See what you own, what you owe and where your money goes. FINORA
+            brings your manually recorded accounts, spending and repayments into
+            one private workspace.
           </p>
           <div className="button-row">
             <Link href="/sign-up" className={buttonClass()}>
@@ -237,8 +248,8 @@ export default function Home() {
           </p>
           <p>
             FINORA gives students and young professionals in India one place to
-            record estimates, choose priorities and build a clearer picture of
-            their finances.
+            track accounts and transactions and build a clearer picture of their
+            finances.
           </p>
         </div>
       </section>

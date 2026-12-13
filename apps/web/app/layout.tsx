@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import "./workspace.css";
 
 export const metadata: Metadata = {
   title: {

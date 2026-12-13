@@ -1,5 +1,6 @@
 "use client";
 
+import { PrivateRegion } from "@/components/workspace/privacy";
 import { useState, useTransition } from "react";
 import type { OnboardingState, Theme, ConsentType } from "@finora/shared-types";
 import {
@@ -35,7 +36,28 @@ export function Settings({
   }
   return (
     <div className="settings-stack">
-      <h1>{privacyOnly ? "Vault" : "Settings"}</h1>
+      <header className="settings-heading">
+        <h1>{privacyOnly ? "Vault" : "Settings"}</h1>
+        <p className="muted">
+          {privacyOnly
+            ? "Review permissions, export records and manage your account data."
+            : "Manage your profile, preferences, privacy and account access."}
+        </p>
+      </header>
+      <nav
+        className="settings-nav"
+        aria-label={privacyOnly ? "Vault sections" : "Settings sections"}
+      >
+        {!privacyOnly && (
+          <>
+            <a href="#profile-settings">Profile</a>
+            <a href="#finance-settings">Financial preferences</a>
+            <a href="#appearance-settings">Appearance</a>
+          </>
+        )}
+        <a href="#privacy-settings">Permissions and export</a>
+        <a href="#account-settings">Account and security</a>
+      </nav>
       {notice && (
         <p
           className={notice.error ? "error" : "notice"}
@@ -46,7 +68,7 @@ export function Settings({
       )}
       {!privacyOnly && (
         <>
-          <section className="panel settings-panel">
+          <section className="panel settings-panel" id="profile-settings">
             <h2>Profile</h2>
             <form
               method="post"
@@ -67,11 +89,11 @@ export function Settings({
               <Button disabled={pending}>Save profile</Button>
             </form>
           </section>
-          <section className="panel settings-panel">
+          <section className="panel settings-panel" id="finance-settings">
             <h2>Financial estimates</h2>
             <p className="muted">
               Saving records the amounts in your preferred currency ({currency}
-              ). Leave any amount blank to clear it.
+              ). Leave any amount blank to clear it. Ledger records use INR.
             </p>
             {finance && finance.currency !== currency && (
               <p className="notice">
@@ -79,47 +101,49 @@ export function Settings({
                 amounts to save them in {currency}.
               </p>
             )}
-            <form
-              method="post"
-              key={currency}
-              onSubmit={(event) => {
-                event.preventDefault();
-                const data = new FormData(event.currentTarget);
-                const values = Object.fromEntries(
-                  Object.keys(financeFields).map((key) => [
-                    key,
-                    String(data.get(key) ?? "").trim() || null,
-                  ]),
-                );
-                start(async () => {
-                  const result = await saveAccount(
-                    "onboardingFinancial",
-                    values,
+            <PrivateRegion>
+              <form
+                method="post"
+                key={currency}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const data = new FormData(event.currentTarget);
+                  const values = Object.fromEntries(
+                    Object.keys(financeFields).map((key) => [
+                      key,
+                      String(data.get(key) ?? "").trim() || null,
+                    ]),
                   );
-                  if (result.state) setFinance(result.state.financial);
-                  report(result.error, "Estimates saved.");
-                });
-              }}
-            >
-              <div className="form-grid">
-                {Object.entries(financeFields).map(([key, label]) => (
-                  <label className="field" key={key}>
-                    {label} ({currency})
-                    <input
-                      name={key}
-                      inputMode="decimal"
-                      pattern="[0-9]{1,14}(\.[0-9]{1,2})?"
-                      defaultValue={
-                        finance?.currency === currency
-                          ? (finance[key as keyof typeof financeFields] ?? "")
-                          : ""
-                      }
-                    />
-                  </label>
-                ))}
-              </div>
-              <Button disabled={pending}>Save estimates</Button>
-            </form>
+                  start(async () => {
+                    const result = await saveAccount(
+                      "onboardingFinancial",
+                      values,
+                    );
+                    if (result.state) setFinance(result.state.financial);
+                    report(result.error, "Estimates saved.");
+                  });
+                }}
+              >
+                <div className="form-grid">
+                  {Object.entries(financeFields).map(([key, label]) => (
+                    <label className="field" key={key}>
+                      {label} ({currency})
+                      <input
+                        name={key}
+                        inputMode="decimal"
+                        pattern="[0-9]{1,14}(\.[0-9]{1,2})?"
+                        defaultValue={
+                          finance?.currency === currency
+                            ? (finance[key as keyof typeof financeFields] ?? "")
+                            : ""
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+                <Button disabled={pending}>Save estimates</Button>
+              </form>
+            </PrivateRegion>
           </section>
           <section className="panel settings-panel">
             <h2>Financial objectives</h2>
@@ -158,7 +182,7 @@ export function Settings({
               <Button disabled={pending}>Save objectives</Button>
             </form>
           </section>
-          <section className="panel settings-panel">
+          <section className="panel settings-panel" id="appearance-settings">
             <h2>Appearance</h2>
             <label className="field">
               <span>Colour theme</span>
@@ -185,7 +209,7 @@ export function Settings({
           </section>
         </>
       )}
-      <section className="panel settings-panel">
+      <section className="panel settings-panel" id="privacy-settings">
         <h2>Privacy preferences</h2>
         <p className="muted">
           Optional choices can be changed at any time. Core access is
@@ -249,10 +273,14 @@ export function Settings({
         >
           Export my data
         </Button>
+        <p className="muted export-detail">
+          The JSON export includes your profile, app preferences, consent
+          history and stored financial records.
+        </p>
       </section>
-      {!privacyOnly && (
-        <section className="panel settings-panel">
-          <h2>Account</h2>
+      {
+        <section className="panel settings-panel" id="account-settings">
+          <h2>Account and security</h2>
           <p className="muted">{email}</p>
           <div className="button-row">
             <Link
@@ -269,7 +297,10 @@ export function Settings({
             <summary>Delete account</summary>
             <p className="muted">
               This permanently removes your FINORA account and application
-              records. Export your data first if you want to keep a copy.
+              records, including ledger accounts, transactions and preferences.
+              Export a copy before continuing. Enter your password to confirm.
+              If FINORA reports an error, review the message before trying
+              again.
             </p>
             <form
               method="post"
@@ -305,7 +336,7 @@ export function Settings({
             </form>
           </details>
         </section>
-      )}
+      }
     </div>
   );
 }

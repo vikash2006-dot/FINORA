@@ -9,7 +9,9 @@ test("registration validates accountable inputs without submitting", async ({
   await page
     .getByLabel("Password", { exact: true })
     .fill("example-password-01");
-  await page.getByLabel("Confirm password").fill("example-password-02");
+  await page
+    .getByLabel("Confirm password", { exact: true })
+    .fill("example-password-02");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("Passwords must match.")).toBeVisible();
@@ -47,4 +49,23 @@ test("mobile landing navigation and demo labelling", async ({ page }) => {
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
+});
+
+test("auth password visibility supports keyboard and preserves the entered value", async ({
+  page,
+}) => {
+  await page.goto("/sign-in");
+  const input = page.getByLabel("Password", { exact: true });
+  await input.fill("synthetic-check");
+  const reveal = page.getByRole("button", {
+    name: "Show password",
+    exact: true,
+  });
+  await reveal.focus();
+  await page.keyboard.press("Space");
+  await expect(input).toHaveAttribute("type", "text");
+  await expect(reveal).toHaveAttribute("aria-pressed", "true");
+  await expect(input).toHaveValue("synthetic-check");
+  await page.keyboard.press("Space");
+  await expect(input).toHaveAttribute("type", "password");
 });

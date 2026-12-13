@@ -91,6 +91,9 @@ export type Overview = {
   expenses: string;
   savings: string;
   savingsRate: string | null;
+  previousIncome?: string;
+  previousExpenses?: string;
+  spendingChange?: string | null;
   inflows: string;
   outflows: string;
   cashMovement: string;
@@ -112,10 +115,12 @@ export const periods = {
   year: "This year",
 };
 export function inr(value: string) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-  }).format(value as `${number}`);
+  const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(value);
+  if (!match) return "—";
+  const [, sign, whole, fraction = ""] = match;
+  const end = whole.slice(-3);
+  const prefix = whole.slice(0, -3).replace(/\B(?=(?:\d{2})+(?!\d))/g, ",");
+  return `${sign}₹${prefix ? prefix + "," : ""}${end}.${fraction.padEnd(2, "0")}`;
 }
 export function dateToday(zone: string) {
   return new Intl.DateTimeFormat("en-CA", {

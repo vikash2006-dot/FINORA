@@ -281,7 +281,40 @@ export async function verifyFinance(
     ).ok(),
   ).toBe(true);
   await page.goto("/dashboard?from=2025-06-01&to=2025-06-30");
-  await expect(page.getByText("₹83,800.00", { exact: true })).toBeVisible();
+  await expect(page.locator(".worth-value")).toHaveText("₹83,800.00");
+  const privacy = page.getByRole("button", { name: "Privacy mode" });
+  await privacy.click();
+  await expect(privacy).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("₹83,800.00", { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByText("Chart values are hidden.").first(),
+  ).toBeVisible();
+  await expect(page.getByText("View chart data", { exact: true })).toHaveCount(
+    0,
+  );
+  await privacy.click();
+  await expect(page.locator(".worth-value")).toHaveText("₹83,800.00");
+  const chartData = page.getByText("View chart data", { exact: true }).first();
+  await chartData.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("table", {
+      name: "Recorded net worth at the end of each day",
+    }),
+  ).toBeVisible();
+  await page.keyboard.press("Enter");
+  if (process.env.FINORA_VISUAL_CAPTURE === "1") {
+    await page.screenshot({
+      path: "/tmp/finora-phase3-mobile.png",
+      fullPage: true,
+    });
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.screenshot({
+      path: "/tmp/finora-phase3-desktop.png",
+      fullPage: true,
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
   const category = await created("/categories", {
     name: "Synthetic transport",
     classification: "expense",

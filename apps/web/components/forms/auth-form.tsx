@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, useTransition } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -39,6 +40,7 @@ export function AuthForm({ flow }: { flow: AuthFlow }) {
     resolver: zodResolver(authSchemas[flow]) as Resolver<FormValues>,
     defaultValues: { acknowledge: false },
   });
+  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const signup = flow === "sign-up",
     signin = flow === "sign-in",
     reset = flow === "reset-password";
@@ -51,14 +53,32 @@ export function AuthForm({ flow }: { flow: AuthFlow }) {
     return (
       <div className="field">
         <label htmlFor={name}>{label}</label>
-        <input
-          id={name}
-          type={type}
-          autoComplete={autoComplete}
-          aria-invalid={Boolean(errors[name])}
-          aria-describedby={errors[name] ? `${name}-error` : undefined}
-          {...register(name)}
-        />
+        <div className={type === "password" ? "password-field" : undefined}>
+          <input
+            id={name}
+            type={type === "password" && revealed[name] ? "text" : type}
+            autoComplete={autoComplete}
+            aria-invalid={Boolean(errors[name])}
+            aria-describedby={errors[name] ? `${name}-error` : undefined}
+            {...register(name)}
+          />
+          {type === "password" && (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={`Show ${label.toLowerCase()}`}
+              aria-pressed={Boolean(revealed[name])}
+              onClick={() =>
+                setRevealed((current) => ({
+                  ...current,
+                  [name]: !current[name],
+                }))
+              }
+            >
+              {revealed[name] ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          )}
+        </div>
         {errors[name] && (
           <small id={`${name}-error`} className="error">
             {errors[name]?.message}
