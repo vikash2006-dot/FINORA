@@ -25,7 +25,14 @@ import { PrivacyProvider, usePrivacy } from "../workspace/privacy";
 const groups = [
   {
     label: "Workspace",
-    items: ["overview", "accounts", "transactions", "analytics", "liabilities"],
+    items: [
+      "overview",
+      "accounts",
+      "transactions",
+      "analytics",
+      "liabilities",
+      "imports",
+    ],
   },
   {
     label: "Planning",
@@ -42,12 +49,12 @@ const future = new Set([
   "goals",
   "investments",
   "simulator",
-  "companion",
   "health-score",
   "insights",
   "learn",
 ]);
 const quickActions = [
+  ["Import statement", "/dashboard/imports"],
   ["Add transaction", "/dashboard/transactions?create=expense#add-transaction"],
   ["Add account", "/dashboard/accounts?create=1#add-account"],
   [

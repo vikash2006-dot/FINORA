@@ -241,9 +241,49 @@ export class FinanceController {
     @Param("id") value: string,
   ) {
     const transactionId = parse(id, value);
-    return this.accounts.withAccount(identity, async (tx, owner) =>
-      transactionView(await this.finance.journal(tx, owner, transactionId)),
-    );
+    return this.accounts.withAccount(identity, async (tx, owner) => {
+      const row = await this.finance.journal(tx, owner, transactionId);
+      const relatedIds = [
+        row.id,
+        ...(row.replacementOfId ? [row.replacementOfId] : []),
+      ];
+      const associations = await tx.statementRow.findMany({
+        where: {
+          userId: owner,
+          OR: [
+            { journalId: { in: relatedIds } },
+            { linkedJournalId: { in: relatedIds } },
+          ],
+        },
+        select: {
+          importId: true,
+          position: true,
+          linkedJournalId: true,
+          job: { select: { state: true } },
+        },
+        orderBy: [{ importId: "asc" }, { position: "asc" }],
+        take: 100,
+      });
+      const source = associations.find(
+        (association) => !association.linkedJournalId,
+      );
+      return {
+        ...transactionView(row),
+        importId: source?.importId ?? null,
+        sourcePosition: source?.position ?? null,
+        statementProvenance: associations.map((association) => ({
+          importId: association.importId,
+          sourcePosition: association.position,
+          relationship: association.linkedJournalId ? "linked" : "posted",
+          importState: association.job.state,
+          reversed: Boolean(
+            row.reversal ||
+            row.replacementOfId ||
+            association.job.state === "reversed",
+          ),
+        })),
+      };
+    });
   }
 
   @Patch("transactions/:id")

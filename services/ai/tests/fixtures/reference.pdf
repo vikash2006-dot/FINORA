@@ -1,0 +1,43 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+5 0 obj
+<< /Length 675 >>
+stream
+BT /F1 10 Tf
+1 0 0 1 30 760 Tm (Opening balance: 10000.00) Tj
+1 0 0 1 30 740 Tm (Date | Description | Debit | Credit | Balance) Tj
+1 0 0 1 30 720 Tm (2026-12-01 | Salary | | 40000.00 | 50000.00) Tj
+1 0 0 1 30 700 Tm (2026-12-02 | Groceries | 1500.00 | | 48500.00) Tj
+1 0 0 1 30 680 Tm (2026-12-03 | Transport | 500.00 | | 48000.00) Tj
+1 0 0 1 30 660 Tm (2026-12-04 | Shopping | 2000.00 | | 46000.00) Tj
+1 0 0 1 30 640 Tm (2026-12-05 | Transfer to cash | 3000.00 | | 43000.00) Tj
+1 0 0 1 30 620 Tm (2026-12-06 | Electricity | 1000.00 | | 42000.00) Tj
+1 0 0 1 30 600 Tm (2026-12-07 | Shopping refund | | 500.00 | 42500.00) Tj
+1 0 0 1 30 580 Tm (Closing balance: 42500.00) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000309 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1035
+%%EOF

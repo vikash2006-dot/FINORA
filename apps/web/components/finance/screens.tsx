@@ -213,6 +213,7 @@ function ActivityList({ items }: { items: Activity[] }) {
                 {item.category ? ` · ${item.category}` : ""}
                 {item.accounts[0] ? ` · ${item.accounts[0].name}` : ""}
                 {item.status === "reversed" ? " · Reversed" : ""}
+                {item.source === "statement_import" ? " · Imported" : ""}
               </small>
             </span>
             <strong
@@ -253,6 +254,7 @@ function TransactionTable({ items }: { items: Activity[] }) {
                 <small>
                   {historyTypes[item.kind]}
                   {item.status === "reversed" ? " · Reversed" : ""}
+                  {item.source === "statement_import" ? " · Imported" : ""}
                 </small>
                 <small className="mobile-record-meta">
                   {item.date}
@@ -709,7 +711,15 @@ export async function TransactionsScreen({ search }: { search: Search }) {
   next.set("page", String(activity.page + 1));
   return (
     <div className="finance-stack">
-      <h1>Transactions</h1>
+      <div className="section-top">
+        <h1>Transactions</h1>
+        <Link
+          className={buttonClass({ variant: "outline" })}
+          href="/dashboard/imports"
+        >
+          Import statement
+        </Link>
+      </div>
       <p className="muted">
         Record income, purchases, transfers and repayments.
       </p>
@@ -1115,6 +1125,27 @@ export async function TransactionDetail({ id }: { id: string }) {
       <Link href="/dashboard/transactions">← Transactions</Link>
       <h1>{historyTypes[item.kind]}</h1>
       <Panel title={<PrivateValue>{inr(item.amount)}</PrivateValue>}>
+        {Boolean(item.statementProvenance?.length) && (
+          <PrivateRegion>
+            <h2>Statement provenance</h2>
+            <ul>
+              {item.statementProvenance?.map((record) => (
+                <li key={`${record.importId}:${record.sourcePosition}`}>
+                  <Link href={`/dashboard/imports/${record.importId}`}>
+                    {record.relationship === "linked"
+                      ? "Linked statement row"
+                      : "Source statement row"}{" "}
+                    {record.sourcePosition}
+                  </Link>
+                  {" · "}
+                  {record.reversed
+                    ? "Reversed or corrected"
+                    : record.importState.replaceAll("_", " ")}
+                </li>
+              ))}
+            </ul>
+          </PrivateRegion>
+        )}
         <p>{item.merchant}</p>
         <p>
           {item.date} · {item.status}

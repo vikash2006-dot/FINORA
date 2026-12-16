@@ -35,3 +35,9 @@ To seed an isolated synthetic profile, provide a local-only password via the `FI
 Apply the additive finance migration with `pnpm db:migrate`. Existing accounts, onboarding and privacy preferences remain available after the migration. Run `pnpm finance:perf` for the rollback-only synthetic benchmark. See [financial verification](financial-testing.md).
 
 Run `pnpm finance:reconcile` to count incomplete or unbalanced journals without changing records. Set `FINORA_SEED_EMAIL=finora-seed-phase2@example.com` and supply `FINORA_SEED_PASSWORD` in your environment before running `pnpm finance:seed`. Finance fixtures are opt-in and isolated to the marked local synthetic Auth account.
+
+## Statement import production verification
+
+`pnpm build` uses Next.js webpack for the web and the normal NestJS build for the API. This configuration also runs in the Compose web service. Turbopack reported a worker socket bind error with `Operation not permitted` in this environment. Next.js itself was retained at the existing version.
+
+Start Supabase with `pnpm deps:up`, update the local schema with `pnpm db:migrate`, and run `docker compose up --build` to start the Compose stack instead of `pnpm dev`. To exercise the ingestion paths and large-batch recovery run `FINORA_VERIFY_RELIABILITY=1 pnpm imports:verify`. After `pnpm build`, run `pnpm imports:verify-recovery` for the local failure-injection lifecycle check. See the [worker guide](worker-isolation.md) for the Compose worker restrictions and deployment configuration.

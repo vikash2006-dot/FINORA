@@ -517,6 +517,7 @@ export class FinanceService {
     userId: string,
     classification: "income" | "expense",
     merchant?: string,
+    preferHistory = false,
   ) {
     await this.categories(tx, userId);
     const text = normal(merchant ?? "");
@@ -533,6 +534,26 @@ export class FinanceService {
       : [];
     const match = rules.find((rule) => text.includes(rule.merchantPattern));
     if (match) return this.category(tx, userId, match.categoryId);
+    if (merchant && preferHistory) {
+      const previous = await tx.financialJournal.findFirst({
+        where: {
+          userId,
+          merchant: { equals: merchant, mode: "insensitive" },
+          reversal: null,
+          kind: {
+            in:
+              classification === "income"
+                ? ["income"]
+                : ["expense", "card_purchase"],
+          },
+          category: { classification, archivedAt: null },
+        },
+        orderBy: [{ effectiveDate: "desc" }, { id: "desc" }],
+        select: { categoryId: true },
+      });
+      if (previous?.categoryId)
+        return this.category(tx, userId, previous.categoryId);
+    }
     const defaults: [RegExp, string][] = [
       [/swiggy|zomato/, "Dining"],
       [/\b(uber|ola)\b/, "Transport"],
@@ -571,7 +592,13 @@ export class FinanceService {
     ).ledgerAccount;
   }
 
-  async post(tx: Tx, userId: string, data: Payload, replacementOfId?: string) {
+  async post(
+    tx: Tx,
+    userId: string,
+    data: Payload,
+    replacementOfId?: string,
+    sourceName?: "statement_import",
+  ) {
     validDate(data.date, await this.today(tx, userId));
     const source = await this.account(tx, userId, data.accountId, data.date);
     const paired = [
@@ -601,7 +628,13 @@ export class FinanceService {
     const category = classification
       ? data.categoryId
         ? await this.category(tx, userId, data.categoryId)
-        : await this.suggestion(tx, userId, classification, data.merchant)
+        : await this.suggestion(
+            tx,
+            userId,
+            classification,
+            data.merchant,
+            sourceName === "statement_import",
+          )
       : undefined;
     if (
       category &&
@@ -639,6 +672,7 @@ export class FinanceService {
         description: data.description,
         tags: data.tags,
         replacementOfId,
+        source: sourceName,
         counterpartId: destination?.id,
       },
       lines,
@@ -698,7 +732,15 @@ export class FinanceService {
       ),
     );
     const result = replacement
-      ? await this.post(tx, userId, replacement, id)
+      ? await this.post(
+          tx,
+          userId,
+          replacement,
+          id,
+          original.source === "statement_import"
+            ? "statement_import"
+            : undefined,
+        )
       : { id, reversalId: reversal.id };
     for (const entry of original.entries) {
       if (
@@ -715,6 +757,7 @@ export class FinanceService {
     userId: string,
     id: string,
     data: z.output<typeof refund>,
+    sourceName?: "statement_import",
   ) {
     const original = await this.journal(tx, userId, id);
     if (
@@ -763,6 +806,7 @@ export class FinanceService {
           userId,
           {
             kind: "refund",
+            source: sourceName,
             effectiveDate: data.date,
             originalId: id,
             categoryId: original.categoryId,

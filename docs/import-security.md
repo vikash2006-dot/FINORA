@@ -1,0 +1,5 @@
+# Import security
+
+All routes require sign-in and scope account, batch, row and journal access to the authenticated owner. The app and API use bounded upload bodies. The parser runs in a subprocess with a constrained environment and no database client or credentials passed to it. PDFs with recognised active features are rejected. Password retries are capped at five per retained upload, passed through standard input and excluded from staged records, receipts and request logs.
+
+Production requires a dedicated 32-byte encryption key encoded as 64 hexadecimal characters in `FINORA_IMPORT_STORAGE_KEY`. Keep the key independent of database backups. The development fallback derives it from the local service key. Import metadata and staged financial data follow the same database and export controls as other owner data. Privacy mode conceals statement review details on screen. The Compose worker uses its own network-disabled container and a private Unix socket. The direct subprocess is a local development mode. See [worker isolation](worker-isolation.md) for the verified restrictions.

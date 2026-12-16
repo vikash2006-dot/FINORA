@@ -72,12 +72,31 @@ export class AccountService {
     work: (tx: Prisma.TransactionClient, userId: string) => Promise<T>,
   ) {
     const user = await this.provision(identity);
+    return this.withOwner(user.id, work);
+  }
+
+  async withExistingAccount<T>(
+    identity: Identity,
+    work: (tx: Prisma.TransactionClient, userId: string) => Promise<T>,
+  ) {
+    const user = await this.db.user.findUnique({
+      where: { authProviderId: identity.subject },
+      select: { id: true },
+    });
+    if (!user) throw new ForbiddenException();
+    return this.withOwner(user.id, work);
+  }
+
+  withOwner<T>(
+    owner: string,
+    work: (tx: Prisma.TransactionClient, userId: string) => Promise<T>,
+  ) {
     return this.db.$transaction(async (tx) => {
       const [record] = await tx.$queryRaw<
         { status: string }[]
-      >`SELECT status FROM users WHERE id = ${user.id}::uuid FOR UPDATE`;
+      >`SELECT status FROM users WHERE id = ${owner}::uuid FOR UPDATE`;
       if (record?.status !== "active") throw new ConflictException();
-      return work(tx, user.id);
+      return work(tx, owner);
     });
   }
 
@@ -104,7 +123,16 @@ export class AccountService {
     for (const type of consentTypes) {
       const granted = changes[type];
       if (granted === undefined || current[type] === granted) continue;
-      await tx.consent.create({ data: { userId, type, granted } });
+      await tx.consent.create({
+        data: {
+          userId,
+          type,
+          granted,
+          ...(type.startsWith("companion_") ? { version: "phase5-v1" } : {}),
+        },
+      });
+      if (type === "companion_history" && !granted)
+        await tx.companionConversation.deleteMany({ where: { userId } });
       await tx.auditLog.create({
         data: {
           userId,

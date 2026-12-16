@@ -62,3 +62,27 @@ All routes below require a verified bearer token. Posting requests require an `I
 Transaction lists accept `page`, `limit`, `sort`, `accountId`, `categoryId`, `kind`, `search`, `from`, `to`, `min` and `max`. Reports accept `period=current|previous|three|six|year` or an explicit date pair using `from` and `to`. The analytics routes share the same report snapshot. Development OpenAPI documents the request schemas.
 
 To post an expense, send `{"kind":"expense","accountId":"<uuid>","amount":"250.50","date":"2026-12-01","merchant":"Example shop"}` to `/transactions`. Refunds target the original expense. Loan repayments require an explicit principal and interest split, and optional fees must reconcile to the payment amount.
+
+## Statement imports
+
+These authenticated routes sit under `/api/v1/imports`. `GET /` lists import history. `POST /` takes `{ accountId, name, content }` with base64 file bytes in `content` and a decoded limit of 2 MiB. `GET /:id/status` reports state and revision. `GET /:id` returns the paginated review data, duplicates, decisions and reconciliation. The detail subroutes `transactions`, `duplicates`, `reconciliation`, `confirmation-preview` and `reversal-preview` return the same detail representation.
+
+Include `revision` in each mutation. Send `POST /:id/mapping`, `/password` or `/retry` to reprocess. Set individual decisions with `PATCH /:id/transactions/:rowId` or submit IDs and a common decision to `POST /:id/transactions/bulk-review`. `POST /:id/confirm` accepts `confirmed: true` and, if needed, `acknowledge: true`. `POST /:id/reverse` accepts `confirmed: true`. Both require an `Idempotency-Key` header. Use `POST /:id/cancel` to cancel a draft or `DELETE /:id/document` to purge the retained bytes. See the [workflow guide](financial-ingestion.md).
+
+### Phase 4.1 ingestion API
+
+The confirmation preview route now returns decision counts, current ledger reconciliation and a projected next batch with a token. Pass `previewToken` in the confirmation body to require revalidation. Successful confirmation returns `posted`, `linked`, `remaining` and `complete`. After a partial commit, the import uses the `posting` state. Fetch the current revision and authorize the next batch explicitly.
+
+A row can be `linked` by passing `linkedJournalId`, or skipped with decision `duplicate`. `correction` records reviewed date, amount, direction or description separately from extraction. OCR review requires `verifiedExtraction: true` for approvals and links. Transaction details expose statement provenance for newly posted and pre-existing linked transactions.
+
+## Companion deterministic reader
+
+`GET /api/v1/companion/status` returns the deployment switch and the caller's Companion consent flags. `POST /api/v1/companion/read` accepts a supported `intent` and `period`. It requires the deployment switch and both explicit consent records. The request has no owner, account, SQL or provider fields. Financial responses come from the existing analytics service. Statement coverage returns state counts. The default deployment switch is off.
+
+## Companion education, streaming and history
+
+`POST /api/v1/companion/education` accepts one predefined education topic. The endpoint requires the user’s explicit Companion and provider-assisted education consents, and rechecks them before returning. The provider chooses a presentation style from a fixed set. FINORA renders its curated educational text locally. The signed FastAPI request contains the topic key and request identifier.
+
+`POST /api/companion` is the same-origin browser stream. It emits a progress event followed by a validated result or a sanitized error. The underlying read endpoint supports paired date boundaries and exact account or spending names when the corresponding intent is used. Relative-period comparison reports monetary deltas, percentage changes and percentage-point changes separately.
+
+`GET /api/v1/companion/conversations` lists saved financial conversations. `GET /api/v1/companion/conversations/:id` and `DELETE /api/v1/companion/conversations/:id` read and delete a caller-owned conversation. History is optional. Send a UUID `requestKey` to save a read when the history consent is granted, with an optional `conversationId` to continue a saved conversation. Revoking history deletes saved records. Saved turns retain the intent, applicable selection and verified response.

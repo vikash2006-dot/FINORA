@@ -354,5 +354,65 @@ export async function verifyFinance(
   await expect(
     page.getByRole("heading", { name: "Recorded liability activity" }),
   ).toBeVisible();
+  await page.goto("/dashboard/imports");
+  await page.getByLabel("Import into").selectOption(bank);
+  await page.getByLabel("Statement", { exact: true }).setInputFiles({
+    name: "synthetic-ui.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "Date,Description,Debit,Credit,Balance\nOpening balance,0.00\n2025-06-16,Import browser fixture,,12.34,12.34\nClosing balance,12.34\n",
+    ),
+  });
+  await page.getByRole("button", { name: "Upload for review" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Import details" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Ready for review", { exact: false }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Privacy mode" }).click();
+  await expect(page.getByText("synthetic-ui.csv", { exact: true })).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "Privacy mode" }).click();
+  await page
+    .getByRole("button", { name: "Approve straightforward rows on this page" })
+    .click();
+  await expect(
+    page.getByText(/Import browser fixture.*approved/),
+  ).toBeVisible();
+  await page.getByLabel("I authorize posting the approved rows.").check();
+  await page.getByRole("button", { name: "Post to ledger" }).click();
+  await expect(page.getByText(/Import browser fixture.*Posted/)).toBeVisible();
+  await page.getByText(/Import browser fixture.*Posted/).click();
+  await expect(
+    page.getByRole("link", { name: "View ledger transaction" }),
+  ).toHaveCount(1);
+  await page.goto("/dashboard/imports");
+  await page.getByLabel("Import into").selectOption(bank);
+  await page
+    .getByLabel("Statement", { exact: true })
+    .setInputFiles("../../services/ai/tests/fixtures/reference.pdf");
+  await page.getByRole("button", { name: "Upload for review" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Import details" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/pdf-generic-v1.*7 extracted rows/),
+  ).toBeVisible();
+  if (process.env.FINORA_IMPORT_VISUAL === "1") {
+    const viewport = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({
+      path: "/tmp/finora-import-mobile.png",
+      fullPage: true,
+    });
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.screenshot({
+      path: "/tmp/finora-import-review.png",
+      fullPage: true,
+    });
+    if (viewport) await page.setViewportSize(viewport);
+  }
   return bank;
 }

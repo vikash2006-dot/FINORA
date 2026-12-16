@@ -1,7 +1,15 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import type { z } from "zod";
 import type { Prisma } from "@prisma/client";
-import { cashKinds, day, decimal, minor, ratio, reporting } from "./domain";
+import {
+  cashKinds,
+  day,
+  decimal,
+  minor,
+  normal,
+  ratio,
+  reporting,
+} from "./domain";
 import { FinanceService, type Tx } from "./service";
 
 const DAY = 86400000;
@@ -67,10 +75,13 @@ const pair = (data: Map<string, bigint>) =>
 function collect(map: Map<string, bigint>, key: string, amount: bigint) {
   map.set(key, (map.get(key) ?? 0n) + amount);
 }
+const saved = (bucket: Bucket) => bucket.income - bucket.expense;
+
 function output(bucket: Bucket) {
   return {
     income: decimal(bucket.income),
     expenses: decimal(bucket.expense),
+    savings: decimal(saved(bucket)),
     inflows: decimal(bucket.inflow),
     outflows: decimal(bucket.outflow),
     cashMovement: decimal(bucket.inflow - bucket.outflow),
@@ -82,7 +93,12 @@ function output(bucket: Bucket) {
 export class FinanceAnalytics {
   constructor(private readonly finance: FinanceService) {}
 
-  async overview(tx: Tx, userId: string, query: z.output<typeof reporting>) {
+  async overview(
+    tx: Tx,
+    userId: string,
+    query: z.output<typeof reporting>,
+    merchantName?: string,
+  ) {
     const today = await this.finance.today(tx, userId);
     const { start, end } = reportRange(today, query);
     const previousStart = month(start, -1);
@@ -210,7 +226,7 @@ export class FinanceAnalytics {
       0n,
     );
     total.netWorth = assets - liabilities;
-    const savings = total.income - total.expense;
+    const savings = saved(total);
     const available = accounts.some(
       (account) => !account.availableFrom || account.availableFrom <= end,
     );
@@ -237,6 +253,33 @@ export class FinanceAnalytics {
             : []),
         ]
       : [];
+    const merchantTotals = pair(merchants);
+    const merchantQuery = normal(merchantName ?? "");
+    const exactMerchants = merchantTotals.filter(
+      ({ name }) => !merchantQuery || normal(name) === merchantQuery,
+    );
+    let merchantCandidates: string[] = [];
+    if (merchantQuery.length >= 3 && !exactMerchants.length) {
+      const rule = await tx.financeRule.findFirst({
+        where: {
+          userId,
+          enabled: true,
+          merchantPattern: merchantQuery,
+          category: { classification: "expense", archivedAt: null },
+        },
+        select: { id: true },
+      });
+      merchantCandidates = merchantTotals
+        .map(({ name }) => name)
+        .filter((name) => {
+          const recorded = normal(name);
+          return (
+            recorded.startsWith(merchantQuery + " ") ||
+            Boolean(rule && recorded.includes(merchantQuery))
+          );
+        })
+        .slice(0, 8);
+    }
     return {
       currency: "INR",
       period: { from: day(start), to: day(end) },
@@ -244,7 +287,6 @@ export class FinanceAnalytics {
       ...output(total),
       assets: decimal(assets),
       liabilities: decimal(liabilities),
-      savings: decimal(savings),
       savingsRate: ratio(savings, total.income),
       averageDailySpending: decimal(total.expense / BigInt(daily.size)),
       previousIncome: decimal(previous.income),
@@ -252,7 +294,8 @@ export class FinanceAnalytics {
       spendingChange: ratio(total.expense - previous.expense, previous.expense),
       spending: pair(spending),
       incomeSources: pair(income),
-      merchants: pair(merchants).slice(0, 30),
+      merchants: exactMerchants.slice(0, 30),
+      ...(merchantQuery ? { merchantCandidates } : {}),
       daily: periods(daily),
       monthly: periods(monthly),
       weekly: periods(weekly),
@@ -260,6 +303,26 @@ export class FinanceAnalytics {
       recent: activity.items,
       observations,
     };
+  }
+
+  async recentExpenses(tx: Tx, owner: string, from: Date, to: Date) {
+    const result = await this.finance.transactions(
+      tx,
+      owner,
+      {
+        from,
+        to,
+        page: 1,
+        limit: 5,
+        sort: "desc",
+      },
+      {
+        kind: { in: ["expense", "card_purchase"] },
+        sealed: true,
+        reversal: { is: null },
+      },
+    );
+    return result.items;
   }
 
   async history(

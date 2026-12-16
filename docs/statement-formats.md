@@ -1,0 +1,7 @@
+# Supported statement formats
+
+Use the [synthetic CSV template](../apps/web/public/templates/finora-statement.csv) to see the expected shape. CSV supports common delimiter-separated exports with date and description, separate debit/credit columns, or a signed amount and optional direction. Optional columns include running balance and reference. Column mapping can assign those fields if header detection fails. Review the interpretation of ambiguous numeric dates, which use day-first ordering. ISO dates are accepted. Monetary amounts are normalised to decimal rupees with paise precision, including comma-grouped amounts and debit/credit notation. Verify debit and credit orientation before confirming.
+
+Text PDFs support generic pipe-delimited or fixed-width tables with recognisable headers. They are limited to 30 pages. PDFs with supported encryption prompt for a password. The synthetic encrypted fixture covers RC4. AES-128 and AES-256 are supported and verified with the pinned PyCryptodome backend.
+
+Optional OCR requires Tesseract with English data and Poppler's `pdftoppm` on the API worker PATH. Set `FINORA_IMPORT_OCR=1` and restart the API. OCR accepts up to three pages from an unencrypted scanned PDF, rasterised at 125 DPI. Review OCR rows individually. Spreadsheet workbooks, photos, encrypted scans, and layouts without supported tabular structure are outside verified support. No bank-specific PDF layout has been certified.

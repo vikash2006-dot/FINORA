@@ -44,6 +44,30 @@ export const consentCopy: Record<ConsentType, [string, string]> = {
     "Email notifications",
     "Allow optional updates about your FINORA workspace.",
   ],
+  companion_local_reasoning: [
+    "Allow local interpretation of financial questions",
+    "Send eligible question text to approved local Ollama when FINORA cannot match it directly. Ledger records and authentication details stay in FINORA.",
+  ],
+  companion_local_model: [
+    "Allow local Companion presentation",
+    "Send report type, units and value directions to an approved local Ollama installation. Exact values, account names and your question stay in FINORA.",
+  ],
+  companion_external_education: [
+    "Allow providers to help present general education",
+    "Share only a predefined education topic with an enabled provider. Your question and financial records stay in FINORA.",
+  ],
+  companion_history: [
+    "Save Companion history",
+    "Save supported questions and financial responses for up to 30 days.",
+  ],
+  companion_enabled: [
+    "Enable Companion",
+    "Allow the Companion to answer supported questions in your workspace.",
+  ],
+  companion_financial_context: [
+    "Allow Companion to read recorded finances",
+    "Allow read-only access to your posted ledger and statement status within FINORA.",
+  ],
   personalised_insights: [
     "Personalised insights",
     "Allow future insights tailored to the information you provide.",

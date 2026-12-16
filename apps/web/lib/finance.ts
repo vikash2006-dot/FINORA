@@ -50,6 +50,15 @@ export type Category = {
   icon?: string;
 };
 export type Activity = {
+  source?: string;
+  importId?: string | null;
+  statementProvenance?: {
+    importId: string;
+    sourcePosition: number;
+    relationship: "linked" | "posted";
+    importState: string;
+    reversed: boolean;
+  }[];
   id: string;
   kind: string;
   date: string;

@@ -1,4 +1,5 @@
 import {
+  FileUp,
   Activity,
   ArrowLeftRight,
   BookOpen,
@@ -14,6 +15,7 @@ import {
   Lightbulb,
 } from "lucide-react";
 export const modules = {
+  imports: ["Imports", "Review and post statements.", FileUp],
   overview: ["Overview", "Your financial workspace at a glance.", House],
   transactions: [
     "Transactions",

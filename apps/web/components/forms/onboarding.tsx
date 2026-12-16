@@ -72,7 +72,9 @@ export function Onboarding({ initial }: { initial: OnboardingState }) {
     else if (step === 6)
       save("onboardingPreferences", {
         consents: Object.fromEntries(
-          Object.keys(consentCopy).map((key) => [key, form.has(key)]),
+          Object.keys(consentCopy)
+            .filter((key) => !key.startsWith("companion_"))
+            .map((key) => [key, form.has(key)]),
         ),
         currentStep,
       });
@@ -169,21 +171,23 @@ export function Onboarding({ initial }: { initial: OnboardingState }) {
           )}
           {step === 6 && (
             <div className="choices">
-              {Object.entries(consentCopy).map(([key, [label, detail]]) => (
-                <label className="choice" key={key}>
-                  <input
-                    name={key}
-                    type="checkbox"
-                    defaultChecked={
-                      state.consents[key as keyof typeof state.consents]
-                    }
-                  />
-                  <span>
-                    <strong>{label}</strong>
-                    <small>{detail}</small>
-                  </span>
-                </label>
-              ))}
+              {Object.entries(consentCopy)
+                .filter(([key]) => !key.startsWith("companion_"))
+                .map(([key, [label, detail]]) => (
+                  <label className="choice" key={key}>
+                    <input
+                      name={key}
+                      type="checkbox"
+                      defaultChecked={
+                        state.consents[key as keyof typeof state.consents]
+                      }
+                    />
+                    <span>
+                      <strong>{label}</strong>
+                      <small>{detail}</small>
+                    </span>
+                  </label>
+                ))}
             </div>
           )}
           {error && (

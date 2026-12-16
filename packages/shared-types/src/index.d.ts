@@ -3,7 +3,13 @@ export type ConsentType =
   | "ai_processing"
   | "analytics"
   | "email_notifications"
-  | "personalised_insights";
+  | "personalised_insights"
+  | "companion_enabled"
+  | "companion_financial_context"
+  | "companion_history"
+  | "companion_external_education"
+  | "companion_local_model"
+  | "companion_local_reasoning";
 export interface Profile {
   fullName: string;
   ageRange: string | null;

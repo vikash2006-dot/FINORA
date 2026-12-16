@@ -26,6 +26,7 @@ import {
 } from "./common/validation";
 import { JsonBody } from "./common/openapi";
 import { AccountService } from "./users/account.service";
+import { publicResult } from "./finance/companion-evidence";
 
 @ApiBearerAuth()
 @UseGuards(AuthGuard)
@@ -228,6 +229,24 @@ export class PrivacyController {
     return this.accounts.withAccount(identity, async (tx, userId) => ({
       email: identity.email,
       ...(await this.accounts.state(tx, userId)),
+      companionConversations: (
+        await tx.companionConversation.findMany({
+          where: { userId, expiresAt: { gt: new Date() } },
+          omit: { userId: true },
+          include: { turns: { omit: { userId: true, requestKey: true } } },
+        })
+      ).map((conversation) => ({
+        ...conversation,
+        turns: conversation.turns.map((turn) => ({
+          ...turn,
+          result: publicResult(turn.result),
+        })),
+      })),
+      imports: await tx.statementImport.findMany({
+        where: { userId },
+        omit: { document: true, userId: true },
+        include: { rows: { omit: { userId: true } } },
+      }),
       finance: {
         currency: "INR",
         accounts: await tx.ledgerAccount.findMany({

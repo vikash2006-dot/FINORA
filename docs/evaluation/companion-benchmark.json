@@ -1,0 +1,257 @@
+{
+  "generatedAt": "2026-12-15T20:34:06.326Z",
+  "hardware": {
+    "cpu": "Apple M2",
+    "cores": 8,
+    "memoryGb": 16
+  },
+  "runtime": "Host Node.js NestJS build (apps/api/dist) + FastAPI on loopback, local Supabase PostgreSQL in Colima (4 CPU, 5 GiB)",
+  "method": "3 warm-up then 20 measured requests per intent and size, paced at ≤2 requests/s; signed tool pipeline via /companion/read; deterministic presentation (no local-model consent).",
+  "sizes": {
+    "100": {
+      "seedMs": 433,
+      "independentCheck": {
+        "income": "33000.00",
+        "expenses": "628.00",
+        "journals": 100,
+        "imbalance": "0.00"
+      },
+      "intents": {
+        "summary": {
+          "n": 20,
+          "median": 70.5,
+          "p90": 223.5,
+          "p95": 238.8,
+          "max": 1317.3
+        },
+        "netWorth": {
+          "n": 20,
+          "median": 71.8,
+          "p90": 178.5,
+          "p95": 204.1,
+          "max": 260.9
+        },
+        "categories": {
+          "n": 20,
+          "median": 57,
+          "p90": 68.6,
+          "p95": 71.3,
+          "max": 74
+        },
+        "merchants": {
+          "n": 20,
+          "median": 61,
+          "p90": 70.7,
+          "p95": 71.1,
+          "max": 73.2
+        },
+        "spendingChange": {
+          "n": 20,
+          "median": 69,
+          "p90": 82.1,
+          "p95": 85.9,
+          "max": 87
+        },
+        "savingsHistory": {
+          "n": 20,
+          "median": 57.5,
+          "p90": 69.2,
+          "p95": 69.3,
+          "max": 76.5
+        }
+      },
+      "browserReplyConstruction": {
+        "n": 120,
+        "median": 0,
+        "p90": 0,
+        "p95": 0,
+        "max": 0.2
+      },
+      "apiRssMb": 157
+    },
+    "1000": {
+      "seedMs": 275,
+      "independentCheck": {
+        "income": "333000.00",
+        "expenses": "6328.00",
+        "journals": 1000,
+        "imbalance": "0.00"
+      },
+      "intents": {
+        "summary": {
+          "n": 20,
+          "median": 66.2,
+          "p90": 80.5,
+          "p95": 82.2,
+          "max": 85.2
+        },
+        "netWorth": {
+          "n": 20,
+          "median": 75.3,
+          "p90": 81.3,
+          "p95": 83.3,
+          "max": 83.3
+        },
+        "categories": {
+          "n": 20,
+          "median": 78.8,
+          "p90": 82.4,
+          "p95": 84,
+          "max": 85.2
+        },
+        "merchants": {
+          "n": 20,
+          "median": 78.7,
+          "p90": 83.2,
+          "p95": 85.7,
+          "max": 85.9
+        },
+        "spendingChange": {
+          "n": 20,
+          "median": 82.1,
+          "p90": 85.6,
+          "p95": 85.7,
+          "max": 86.9
+        },
+        "savingsHistory": {
+          "n": 20,
+          "median": 79.9,
+          "p90": 87,
+          "p95": 88,
+          "max": 90.4
+        }
+      },
+      "browserReplyConstruction": {
+        "n": 120,
+        "median": 0,
+        "p90": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "apiRssMb": 165
+    },
+    "10000": {
+      "seedMs": 1190,
+      "independentCheck": {
+        "income": "3333000.00",
+        "expenses": "63328.00",
+        "journals": 10000,
+        "imbalance": "0.00"
+      },
+      "intents": {
+        "summary": {
+          "n": 20,
+          "median": 163.1,
+          "p90": 170,
+          "p95": 170.2,
+          "max": 171.4
+        },
+        "netWorth": {
+          "n": 20,
+          "median": 158.2,
+          "p90": 164.3,
+          "p95": 165.5,
+          "max": 166.3
+        },
+        "categories": {
+          "n": 20,
+          "median": 156.2,
+          "p90": 162.5,
+          "p95": 162.8,
+          "max": 166
+        },
+        "merchants": {
+          "n": 20,
+          "median": 156.2,
+          "p90": 160.3,
+          "p95": 162,
+          "max": 165.2
+        },
+        "spendingChange": {
+          "n": 20,
+          "median": 142.4,
+          "p90": 145.2,
+          "p95": 145.8,
+          "max": 151.9
+        },
+        "savingsHistory": {
+          "n": 20,
+          "median": 161.2,
+          "p90": 165.3,
+          "p95": 168.8,
+          "max": 193.8
+        }
+      },
+      "browserReplyConstruction": {
+        "n": 120,
+        "median": 0,
+        "p90": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "apiRssMb": 195
+    }
+  },
+  "clientResolution": {
+    "note": "intent, date and entity resolution together, in-process",
+    "n": 1800,
+    "median": 0,
+    "p90": 0,
+    "p95": 0,
+    "max": 0.8
+  },
+  "apiRssMb": {
+    "start": 141,
+    "end": 123
+  },
+  "concurrency": {
+    "1": {
+      "n": 5,
+      "median": 66.5,
+      "p90": 88.8,
+      "p95": 88.8,
+      "max": 88.8,
+      "ownerIsolation": "each reply matched its own owner's ledger"
+    },
+    "3": {
+      "n": 15,
+      "median": 79.3,
+      "p90": 86.4,
+      "p95": 87.5,
+      "max": 87.5,
+      "ownerIsolation": "each reply matched its own owner's ledger"
+    },
+    "5": {
+      "n": 25,
+      "median": 95.6,
+      "p90": 100.3,
+      "p95": 100.5,
+      "max": 101,
+      "ownerIsolation": "each reply matched its own owner's ledger"
+    }
+  },
+  "ollama": {
+    "model": "llama3.2:latest on loopback",
+    "presentation": {
+      "n": 20,
+      "median": 693.5,
+      "p90": 717.6,
+      "p95": 737.6,
+      "max": 744,
+      "engines": {
+        "ollama": 20
+      }
+    },
+    "interpretation": {
+      "n": 20,
+      "median": 517.4,
+      "p90": 544.8,
+      "p95": 546.1,
+      "max": 560.1,
+      "outcomes": {
+        "summary": 20
+      }
+    },
+    "measuredAt": "2026-12-15T20:40:28.609Z"
+  }
+}

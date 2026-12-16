@@ -223,6 +223,7 @@ test("verified account can resume onboarding, manage preferences, export, and de
 
   await page.getByLabel("Profile menu").click();
   await page.getByRole("button", { name: "Sign out" }).first().click();
+  await expect(page).toHaveURL(/\/sign-in/);
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/sign-in/);
   await page.getByRole("link", { name: "Forgot password?" }).click();

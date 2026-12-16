@@ -31,6 +31,12 @@ export const consentTypes = [
   "analytics",
   "email_notifications",
   "personalised_insights",
+  "companion_enabled",
+  "companion_financial_context",
+  "companion_history",
+  "companion_external_education",
+  "companion_local_model",
+  "companion_local_reasoning",
 ] as const;
 export const step = z.strictObject({
   currentStep: z.number().int().min(1).max(7),

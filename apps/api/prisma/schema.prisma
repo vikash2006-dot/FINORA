@@ -33,6 +33,10 @@ model User {
   financeCategories FinanceCategory[]
   financeOperations FinanceOperation[]
 
+  imports StatementImport[]
+  companionConversations CompanionConversation[]
+  companionRuns CompanionRun[]
+
   @@map("users")
 }
 
@@ -267,4 +271,97 @@ model FinanceOperation {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   @@id([userId, operation, key])
   @@map("financial_operations")
+}
+
+model StatementImport {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId String @map("account_id") @db.Uuid
+  name String
+  format String
+  fingerprint String
+  state String @default("uploaded")
+  revision Int @default(0)
+  document Bytes?
+  expiresAt DateTime @map("expires_at")
+  metadata Json @default("{}")
+  failure String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  rows StatementRow[]
+  @@unique([userId,id])
+  @@unique([userId,accountId,fingerprint])
+  @@index([userId,createdAt])
+  @@index([expiresAt])
+  @@map("statement_imports")
+}
+
+model StatementRow {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  importId String @map("import_id") @db.Uuid
+  job StatementImport @relation(fields:[userId,importId],references:[userId,id],onDelete:Cascade)
+  position Int
+  fingerprint String
+  reference String?
+  payload Json
+  decision String @default("pending")
+  journalId String? @unique @map("journal_id") @db.Uuid
+  linkedJournalId String? @map("linked_journal_id") @db.Uuid
+  duplicateOverride Boolean @default(false) @map("duplicate_override")
+  @@unique([importId,position])
+  @@index([userId,fingerprint])
+  @@index([userId,reference])
+  @@index([userId,linkedJournalId])
+  @@map("statement_rows")
+}
+
+model CompanionConversation {
+  id        String @id @default(uuid()) @db.Uuid
+  userId    String @map("user_id") @db.Uuid
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  expiresAt DateTime @map("expires_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  turns     CompanionTurn[]
+
+  @@unique([userId, id])
+  @@index([userId, updatedAt])
+  @@index([expiresAt])
+  @@map("companion_conversations")
+}
+
+model CompanionTurn {
+  id             String @id @default(uuid()) @db.Uuid
+  userId         String @map("user_id") @db.Uuid
+  conversationId String @map("conversation_id") @db.Uuid
+  conversation   CompanionConversation @relation(fields: [userId, conversationId], references: [userId, id], onDelete: Cascade)
+  requestKey     String @map("request_key") @db.Uuid
+  intent         String
+  period         String
+  canonicalQuery Json? @map("canonical_query")
+  parentTurnId String? @map("parent_turn_id") @db.Uuid
+  result         Json
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, requestKey])
+  @@index([userId, conversationId, createdAt])
+  @@map("companion_turns")
+}
+
+model CompanionRun {
+  parentId       String?  @map("parent_id") @db.Uuid
+  id             String   @id @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  query          Json
+  consentVersion String   @map("consent_version")
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(3)
+  state          String
+  evidence       Json?
+
+  @@index([expiresAt])
+  @@index([parentId])
+  @@map("companion_runs")
 }

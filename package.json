@@ -12,6 +12,12 @@
     "lint": "pnpm -r lint",
     "test": "pnpm --filter @finora/api test && pnpm test:ai && pnpm test:e2e",
     "ai:dev": "bash scripts/ai-dev.sh",
+    "ai:stack": "bash scripts/companion-stack.sh",
+    "ai:verify": "bash scripts/verify-companion-local.sh",
+    "ai:evaluate": "node scripts/evaluate-companion.mjs && node --env-file=.env scripts/verify-companion-dates.mjs && node --env-file=.env scripts/evaluate-companion-e2e.mjs",
+    "ai:verify-security": "node --env-file=.env scripts/verify-companion-callbacks.mjs",
+    "ai:verify-lifecycle": "bash scripts/verify-companion-browser.sh",
+    "ai:benchmark": "node --env-file=.env scripts/benchmark-companion.mjs",
     "finance:seed": "FINORA_SEED_FINANCE=1 pnpm db:seed",
     "finance:reconcile": "pnpm --filter @finora/api finance:reconcile",
     "finance:perf": "pnpm --filter @finora/api finance:perf",
@@ -23,7 +29,10 @@
     "db:migrate": "pnpm --filter @finora/api db:migrate",
     "db:seed": "pnpm --filter @finora/api db:seed",
     "stop": "pnpm exec supabase stop",
-    "health": "bash scripts/health.sh"
+    "health": "bash scripts/health.sh",
+    "imports:verify": "node --env-file=.env scripts/verify-statement-import.mjs",
+    "imports:verify-recovery": "node --env-file=.env scripts/verify-import-recovery.mjs",
+    "imports:benchmark": "services/ai/.venv/bin/python scripts/benchmark-statements.py"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

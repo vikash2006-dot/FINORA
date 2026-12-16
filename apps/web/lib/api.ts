@@ -16,6 +16,7 @@ export async function api<T>(
   method = "GET",
   data?: unknown,
   extraHeaders?: Record<string, string>,
+  cancellation?: AbortSignal,
 ): Promise<T> {
   if (!authConfigured())
     throw new ApiError(503, "Authentication is unavailable.");
@@ -24,6 +25,9 @@ export async function api<T>(
     data: { session },
   } = await auth.auth.getSession();
   if (!session) throw new ApiError(401, "Please sign in again.");
+  const deadline = AbortSignal.timeout(
+    path.startsWith("/imports") ? 20_000 : 12_000,
+  );
   let response: Response;
   try {
     response = await fetch(
@@ -31,7 +35,9 @@ export async function api<T>(
       {
         method,
         cache: "no-store",
-        signal: AbortSignal.timeout(12_000),
+        signal: cancellation
+          ? AbortSignal.any([deadline, cancellation])
+          : deadline,
         headers: {
           Authorization: `Bearer ${session.access_token}`,
           "Content-Type": "application/json",

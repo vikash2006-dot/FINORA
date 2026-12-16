@@ -64,3 +64,7 @@ The dashboard, Accounts, Transactions, Liabilities and Analytics views use the I
 ## Phase 3 workspace
 
 The protected workspace groups financial and future tools, adds temporary financial privacy mode, and provides interactive charts with exact data tables. See the [design system](docs/design-system.md), [frontend architecture](docs/frontend-architecture.md) and [Phase 3 report](docs/phase-3-report.md).
+
+## Statement imports
+
+The [statement import guide](docs/financial-ingestion.md) describes CSV and PDF review, reconciliation and posting. With the development stack running, `pnpm imports:verify` exercises the synthetic import against the local API and `pnpm imports:benchmark` measures extraction.

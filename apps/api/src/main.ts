@@ -7,9 +7,18 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import express from "express";
 import helmet from "helmet";
 import { AuthGuard, AuthProvider } from "./auth/auth";
+import {
+  CompanionInternalController,
+  CompanionRuns,
+} from "./finance/companion-runs";
+import { CompanionTools } from "./finance/companion-tools";
+import { CompanionHistory } from "./finance/companion-history";
+import { CompanionController } from "./finance/companion";
 import { FinanceController } from "./finance/controller";
 import { FinanceService } from "./finance/service";
 import { FinanceAnalytics } from "./finance/analytics";
+import { ImportController } from "./imports/controller";
+import { Imports } from "./imports/service";
 import { Database } from "./database/database";
 import { AccountService } from "./users/account.service";
 import { DeletionReconciler } from "./privacy/reconcile";
@@ -30,6 +39,9 @@ import { correlation, HttpErrors } from "./common/http";
   controllers: [
     HealthController,
     FinanceController,
+    CompanionController,
+    CompanionInternalController,
+    ImportController,
     UsersController,
     ProfileController,
     PreferencesController,
@@ -39,7 +51,11 @@ import { correlation, HttpErrors } from "./common/http";
   providers: [
     Database,
     FinanceService,
+    Imports,
     FinanceAnalytics,
+    CompanionHistory,
+    CompanionTools,
+    CompanionRuns,
     AuthProvider,
     AuthGuard,
     AccountService,
@@ -64,7 +80,27 @@ async function bootstrap() {
       contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
     }),
   );
-  app.use(express.json({ limit: "24kb" }));
+  const statementUpload = express.json({ limit: "3mb" });
+  app.use(
+    (
+      request: express.Request,
+      response: express.Response,
+      next: express.NextFunction,
+    ) =>
+      request.method === "POST" && /^\/api\/v1\/imports\/?$/.test(request.path)
+        ? statementUpload(request, response, next)
+        : next(),
+  );
+
+  app.use(
+    express.json({
+      limit: "24kb",
+      verify(request, _response, buffer) {
+        if (request.url === "/api/v1/internal/companion/tool")
+          (request as express.Request & { rawBody?: Buffer }).rawBody = buffer;
+      },
+    }),
+  );
   app.enableCors({
     origin: env.origins,
     methods: ["GET", "PATCH", "PUT", "POST", "DELETE"],

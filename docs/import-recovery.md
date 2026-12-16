@@ -1,0 +1,7 @@
+# Import recovery and partial posting
+
+Check import history after an uncertain upload or confirmation. Exact re-upload returns the existing import. The API maintains processing state in PostgreSQL, scans for stale uploaded or processing records every 30 seconds, and retries eligible retained documents under an owner lock. A recovered password-protected file may require the password again. Passwords never enter the job record. An expired or cancelled document requires re-upload. Cancelling a draft clears staged rows and ciphertext.
+
+Once the first posting batch commits, the review decisions are frozen. Each batch posts at most the configured limit of 50 rows by default. Previous committed rows remain posted if a later batch fails. Return to the detail page to inspect progress and preview and authorize the next batch. Confirmation and reversal use idempotency keys. Retries after an ambiguous result use the same body and key. The API serializes posting and linking per owner and rechecks candidates, reviews and linked journal status before posting.
+
+Partially posted imports support explicit reversal. The same financial engine preserves linked dependencies and rejects invalid reversals. Once a batch starts posting, its source document is removed. When a conflict is caused by a later ledger edit, resolve it in the ledger before resuming. The current UI does not unlock a frozen manifest for a selective amendment.
