@@ -2,7 +2,11 @@ import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { FinanceAnalytics } from "./analytics";
-import { decimal, minor, normal, ratio } from "./domain";
+import { BudgetService } from "./budgets";
+import { day, decimal, minor, normal, ratio } from "./domain";
+import { GoalService } from "./goals";
+import { addMonths } from "./planning";
+import { FinanceService } from "./service";
 
 export const companionToolContracts = {
   summary: {
@@ -63,7 +67,44 @@ export const companionToolContracts = {
     purpose: "Credit utilization using recorded positive limits",
     maxMetrics: 12,
   },
+  budgetStatus: {
+    purpose: "Overall budget limit, net spending, remaining amount and pace for the month",
+    maxMetrics: 6,
+  },
+  budgetCategories: {
+    purpose: "Remaining amount for each budgeted category in the month",
+    maxMetrics: 12,
+  },
+  goalProgress: {
+    purpose: "Amount reserved and progress for each open goal",
+    maxMetrics: 20,
+  },
+  goalFunding: {
+    purpose: "Balances reserved for goals, unallocated balance and funding shortfall",
+    maxMetrics: 3,
+  },
+  goalPlan: {
+    purpose: "Monthly contribution needed by each goal's target date, or months to target at the planned contribution",
+    maxMetrics: 20,
+  },
+  emergencyFund: {
+    purpose: "Emergency fund target, reserved amount, progress and months of essential expenses covered",
+    maxMetrics: 5,
+  },
 } as const;
+
+/** Tools that read budgets or goals instead of the ledger report alone. */
+export const planningTools = [
+  "budgetStatus",
+  "budgetCategories",
+  "goalProgress",
+  "goalFunding",
+  "goalPlan",
+  "emergencyFund",
+] as const;
+type PlanningTool = (typeof planningTools)[number];
+const isPlanningTool = (tool: string): tool is PlanningTool =>
+  (planningTools as readonly string[]).includes(tool);
 
 type CompanionTool = keyof typeof companionToolContracts;
 export const companionTool = z.enum(
@@ -111,20 +152,138 @@ export const companionQuery = z
 type Metric = {
   label: string;
   value: string;
-  unit?: "percent" | "percentage_points";
+  unit?: "percent" | "percentage_points" | "months";
 };
 
 export type CompanionQuery = z.infer<typeof companionQuery>;
 
 @Injectable()
 export class CompanionTools {
-  constructor(private readonly analytics: FinanceAnalytics) {}
+  constructor(
+    private readonly analytics: FinanceAnalytics,
+    private readonly finance: FinanceService,
+    private readonly budgets: BudgetService,
+    private readonly goals: GoalService,
+  ) {}
+
+  /**
+   * Budget and goal reads. Figures come from the same services as the Budgets
+   * and Goals workspaces (budget spending from the posted ledger); nothing is
+   * written and no proposal is applied here.
+   */
+  private async planning(
+    tx: Prisma.TransactionClient,
+    owner: string,
+    intent: PlanningTool,
+    period: CompanionQuery["period"],
+  ) {
+    const today = day(await this.finance.today(tx, owner));
+    const metric = (label: string, value: string, unit?: Metric["unit"]): Metric =>
+      unit ? { label, value, unit } : { label, value };
+    let metrics: Metric[] = [];
+    let range = { from: today, to: today };
+    let limitation = "Goal allocations are planning reservations. They do not move money or change balances.";
+    let source: "FINORA budgets" | "FINORA goals" = "FINORA goals";
+    let chart: "bar" | null = null;
+    if (intent === "budgetStatus" || intent === "budgetCategories") {
+      source = "FINORA budgets";
+      const month = addMonths(today.slice(0, 7) + "-01", period === "previous" ? -1 : 0);
+      const periods = await this.budgets.current(tx, owner, month);
+      const end = addMonths(month, 1);
+      const last = new Date(Date.parse(end + "T00:00:00Z") - 86_400_000).toISOString().slice(0, 10);
+      range = { from: month, to: last < today ? last : today };
+      const chosen = periods.find((item) => item.plan.status === "active") ?? periods[0];
+      if (!chosen) {
+        limitation = "No budget covers this month. Create one in Budgets to track spending against limits.";
+      } else if (intent === "budgetStatus") {
+        metrics = [
+          metric("Overall limit", chosen.overall.limit),
+          metric("Net spending", chosen.overall.spent),
+          metric("Remaining", chosen.overall.remaining),
+          ...(chosen.overall.utilization === null ? [] : [metric("Used", chosen.overall.utilization, "percent")]),
+          ...(chosen.pace.dailyAllowance === null ? [] : [metric("Daily planning allowance", chosen.pace.dailyAllowance)]),
+          ...(chosen.pace.projected === null ? [] : [metric("Constant-pace month-end estimate", chosen.pace.projected)]),
+        ];
+        limitation =
+          `Budget “${chosen.plan.name}”. Spending is net of refunds and excludes transfers, card repayments and loan principal. ` +
+          (chosen.pace.dailyAllowance === null
+            ? ""
+            : "The daily allowance is a planning figure, not available cash. ") +
+          (periods.length > 1 ? `${periods.length} budgets cover this month; this is the first active one.` : "");
+      } else {
+        chart = "bar";
+        metrics = chosen.categories
+          .slice(0, 12)
+          .map((item) => metric(`${item.name} · remaining`, item.remaining));
+        limitation =
+          `Budget “${chosen.plan.name}”. A negative remaining amount means the category is over its limit. ` +
+          (chosen.unbudgeted.length ? `${chosen.unbudgeted.length} categories with spending have no limit. ` : "") +
+          "Changes to limits happen only in Budgets after you review and confirm them.";
+      }
+    } else {
+      const list = await this.goals.list(tx, owner);
+      const goals = list.goals.filter((goal) => goal.status !== "completed" || intent === "goalProgress");
+      if (intent === "goalProgress") {
+        metrics = list.goals.slice(0, 10).flatMap((goal) => [
+          metric(`${goal.name} · reserved`, goal.allocated),
+          ...(goal.progress === null ? [] : [metric(`${goal.name} · progress`, goal.progress, "percent")]),
+        ]);
+        if (!list.goals.length) limitation = "You have no open goals yet. Create one in Goals.";
+      } else if (intent === "goalFunding") {
+        metrics = [
+          metric("Reserved for goals", list.funding.totals.allocated),
+          metric("Unallocated", list.funding.totals.unallocated),
+          metric("Funding shortfall", list.funding.totals.shortfall),
+        ];
+        if (list.funding.totals.shortfall !== "0.00")
+          limitation =
+            "Some reservations exceed current balances. FINORA does not release them automatically; review them in Goals.";
+      } else if (intent === "goalPlan") {
+        metrics = goals.slice(0, 20).flatMap((goal) =>
+          goal.plan.requiredMonthly !== null && goal.plan.contributionOpportunities
+            ? [metric(`${goal.name} · needed monthly by ${goal.targetDate}`, goal.plan.requiredMonthly)]
+            : goal.plan.contributionsNeeded !== null
+              ? [metric(`${goal.name} · months at planned contribution`, decimal(BigInt(goal.plan.contributionsNeeded) * 100n), "months")]
+              : [],
+        );
+        limitation =
+          "Assumes equal monthly reservations on the first of each month and no investment returns. Goals without a target date or planned contribution are left out.";
+      } else {
+        const fund = list.goals.find((goal) => goal.category === "emergency");
+        if (!fund) limitation = "You have no emergency fund goal. Create one in Goals.";
+        else {
+          metrics = [
+            metric("Emergency fund target", fund.target),
+            metric("Reserved", fund.allocated),
+            metric("Still needed", fund.remaining),
+            ...(fund.progress === null ? [] : [metric("Progress", fund.progress, "percent")]),
+            ...(fund.emergency?.coverage ? [metric("Essential expenses covered", fund.emergency.coverage, "months")] : []),
+          ];
+          limitation = `Target is ${fund.emergency?.coverageMonths ?? "the chosen number of"} months of essential expenses (${fund.emergency?.source ?? "entered by you"}). Reservations are planning records, not separate accounts.`;
+        }
+      }
+    }
+    return {
+      owner,
+      report: {
+        title: intent.startsWith("budget") ? "Budget" : "Goals",
+        chart,
+        period: range,
+        metrics: metrics.slice(0, companionToolContracts[intent].maxMetrics),
+        dataAvailability: "recorded" as const,
+        source,
+        limitation: limitation.trim(),
+      },
+    };
+  }
 
   async read(
     tx: Prisma.TransactionClient,
     owner: string,
     data: CompanionQuery,
   ) {
+    if (isPlanningTool(data.intent))
+      return this.planning(tx, owner, data.intent, data.period);
     if (data.intent === "quality") {
       const imports = await tx.statementImport.groupBy({
         by: ["state"],
@@ -268,7 +427,7 @@ export class CompanionTools {
                 ),
               }
             : undefined;
-    const metrics: Record<Exclude<typeof data.intent, "quality">, Metric[]> = {
+    const metrics: Record<Exclude<typeof data.intent, "quality" | PlanningTool>, Metric[]> = {
       summary: [
         metric("Income", report.income),
         metric("Net expenses", report.expenses),
@@ -367,7 +526,7 @@ export class CompanionTools {
         metric("Previous month expenses", report.previousExpenses),
       ],
     };
-    let values = metrics[data.intent];
+    let values = metrics[data.intent as keyof typeof metrics];
     if (data.intent === "recentExpenses") {
       const expenses = await this.analytics.recentExpenses(
         tx,
@@ -521,7 +680,7 @@ export type CompanionReport = Awaited<
 const metricContract = z.strictObject({
   label: z.string().min(1).max(180),
   value: z.string().regex(/^-?[0-9]{1,20}\.[0-9]{2}$/),
-  unit: z.enum(["percent", "percentage_points"]).optional(),
+  unit: z.enum(["percent", "percentage_points", "months"]).optional(),
 });
 const ledgerContract = z.strictObject({
   title: z.string(),
@@ -539,7 +698,7 @@ const ledgerContract = z.strictObject({
     })
     .optional(),
   dataAvailability: z.enum(["recorded", "limited"]).optional(),
-  source: z.literal("FINORA posted ledger"),
+  source: z.enum(["FINORA posted ledger", "FINORA budgets", "FINORA goals"]),
   limitation: z.string(),
 });
 const importContract = z.strictObject({

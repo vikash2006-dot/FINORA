@@ -305,6 +305,63 @@ export class FinanceAnalytics {
     };
   }
 
+  /**
+   * Net expenses (debits minus credits on expense ledger accounts) by calendar
+   * month and category over [from, until). This is the same recognition rule
+   * as `overview`: transfers, card repayments, loan principal and
+   * disbursements never touch an expense account; refunds and reversals credit
+   * it; unposted statement rows are not in the ledger.
+   */
+  async expensesByMonth(tx: Tx, owner: string, from: Date, until: Date) {
+    const rows = await tx.$queryRaw<
+      {
+        month: Date;
+        key: string;
+        categoryId: string | null;
+        name: string;
+        archived: boolean;
+        amount: Prisma.Decimal;
+      }[]
+    >`
+      SELECT date_trunc('month', j.effective_date)::date AS month,
+        coalesce(c.id, a.id)::text AS key, c.id::text AS "categoryId",
+        coalesce(c.name, a.name) AS name, (c.archived_at IS NOT NULL) AS archived,
+        sum(CASE e.direction WHEN 'debit' THEN e.amount ELSE -e.amount END) AS amount
+      FROM journal_transactions j
+      JOIN ledger_entries e ON e.journal_id=j.id AND e.user_id=j.user_id
+      JOIN ledger_accounts a ON a.id=e.ledger_account_id AND a.user_id=j.user_id
+        AND a.classification='expense'
+      LEFT JOIN transaction_categories c ON c.user_id=j.user_id AND c.ledger_account_id=a.id
+      WHERE j.user_id=${owner}::uuid AND j.effective_date >= ${from}::date
+        AND j.effective_date < ${until}::date
+      GROUP BY 1, 2, 3, 4, 5
+    `;
+    return rows.map((row) => ({
+      month: day(row.month),
+      key: row.key,
+      categoryId: row.categoryId,
+      name: row.name,
+      archived: row.archived,
+      amount: minor(row.amount.toString()),
+    }));
+  }
+
+  /** Recorded income by calendar month over [from, until). */
+  async incomeByMonth(tx: Tx, owner: string, from: Date, until: Date) {
+    const rows = await tx.$queryRaw<{ month: Date; amount: Prisma.Decimal }[]>`
+      SELECT date_trunc('month', j.effective_date)::date AS month,
+        sum(CASE e.direction WHEN 'credit' THEN e.amount ELSE -e.amount END) AS amount
+      FROM journal_transactions j
+      JOIN ledger_entries e ON e.journal_id=j.id AND e.user_id=j.user_id
+      JOIN ledger_accounts a ON a.id=e.ledger_account_id AND a.user_id=j.user_id
+        AND a.classification='income'
+      WHERE j.user_id=${owner}::uuid AND j.effective_date >= ${from}::date
+        AND j.effective_date < ${until}::date
+      GROUP BY 1
+    `;
+    return new Map(rows.map((row) => [day(row.month), minor(row.amount.toString())]));
+  }
+
   async recentExpenses(tx: Tx, owner: string, from: Date, to: Date) {
     const result = await this.finance.transactions(
       tx,

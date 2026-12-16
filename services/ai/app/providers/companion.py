@@ -219,6 +219,12 @@ INTENT_GUIDE = (
     "cashFlow: money in versus money out overall, net cash movement.\n"
     "comparison: spending more or less than before, compared with the previous month.\n"
     "quality: whether statements or bank data are fully imported, loaded or complete.\n"
+    "budgetStatus: my monthly budget, spending plan, money plan or spending limit; whether I am within it or on track; seema.\n"
+    "budgetCategories: which budget categories or kinds of expense went over their limit, cap or ceiling.\n"
+    "goalProgress: progress towards my savings goals or targets, how far along or how close I am (aage badhe).\n"
+    "goalFunding: money still free or unallocated after setting money aside for goals or targets.\n"
+    "goalPlan: how much to save or put aside each month to reach goals or targets, or when I will reach them.\n"
+    "emergencyFund: emergency fund, rainy-day money, safety net or reserve; how many months I could live on it.\n"
 )
 
 
@@ -226,7 +232,9 @@ class FinancialInterpretation(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     intent: Literal["summary", "expenses", "income", "netWorth", "netWorthHistory",
                     "merchants", "recent", "savings", "cashFlow", "accounts", "liabilities",
-                    "categories", "quality", "comparison", "creditUtilization", "unsupported"]
+                    "categories", "quality", "comparison", "creditUtilization",
+                    "budgetStatus", "budgetCategories", "goalProgress", "goalFunding", "goalPlan",
+                    "emergencyFund", "unsupported"]
     period: Literal["current", "previous", "three", "six", "year"]
 
 

@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generatedAt": "2026-12-15T20:32:23.798Z",
+    "generatedAt": "2026-12-16T11:16:49.249Z",
     "today": "2026-12-16",
     "cases": 65,
     "passedCases": 65,
@@ -102,7 +102,7 @@
       "outcome": "reply",
       "card": "netWorth",
       "mode": "deterministic",
-      "ms": 66,
+      "ms": 64,
       "metrics": [
         {
           "label": "Net worth",
@@ -153,7 +153,7 @@
       "outcome": "reply",
       "card": "summary",
       "mode": "deterministic",
-      "ms": 42,
+      "ms": 33,
       "metrics": [
         {
           "label": "Income",
@@ -208,7 +208,7 @@
       "outcome": "reply",
       "card": "accounts",
       "mode": "deterministic",
-      "ms": 36,
+      "ms": 33,
       "metrics": [
         {
           "label": "Reference Card",
@@ -264,7 +264,7 @@
       "outcome": "reply",
       "card": "accounts",
       "mode": "deterministic",
-      "ms": 34,
+      "ms": 37,
       "metrics": [
         {
           "label": "Reference Wallet",
@@ -395,7 +395,7 @@
       "outcome": "reply",
       "card": "netWorth",
       "mode": "deterministic",
-      "ms": 33,
+      "ms": 32,
       "metrics": [
         {
           "label": "Net worth",
@@ -440,7 +440,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 34,
+      "ms": 31,
       "metrics": [
         {
           "label": "Net cash movement",
@@ -488,7 +488,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 34,
+      "ms": 39,
       "metrics": [
         {
           "label": "Net expenses",
@@ -525,7 +525,7 @@
       "outcome": "reply",
       "card": "breakdown",
       "mode": "deterministic",
-      "ms": 32,
+      "ms": 31,
       "metrics": [
         {
           "label": "Groceries",
@@ -574,7 +574,7 @@
       "outcome": "reply",
       "card": "breakdown",
       "mode": "deterministic",
-      "ms": 31,
+      "ms": 32,
       "metrics": [
         {
           "label": "Groceries",
@@ -626,7 +626,7 @@
       "outcome": "reply",
       "card": "merchants",
       "mode": "deterministic",
-      "ms": 31,
+      "ms": 34,
       "metrics": [
         {
           "label": "FreshMart",
@@ -671,7 +671,7 @@
       "outcome": "reply",
       "card": "breakdown",
       "mode": "deterministic",
-      "ms": 31,
+      "ms": 34,
       "metrics": [
         {
           "label": "FreshMart · Merchant",
@@ -748,7 +748,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 35,
+      "ms": 36,
       "metrics": [
         {
           "label": "Net expenses",
@@ -785,15 +785,15 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 36,
+      "ms": 38,
       "metrics": [
-        {
-          "label": "2025-06-15 · FreshMart",
-          "value": "5000.00"
-        },
         {
           "label": "2025-06-15 · Urban Store",
           "value": "3000.00"
+        },
+        {
+          "label": "2025-06-15 · FreshMart",
+          "value": "5000.00"
         }
       ],
       "checks": {
@@ -871,7 +871,7 @@
       "outcome": "reply",
       "card": "savings",
       "mode": "deterministic",
-      "ms": 33,
+      "ms": 32,
       "metrics": [
         {
           "label": "Savings",
@@ -995,7 +995,7 @@
       "outcome": "reply",
       "card": "change",
       "mode": "deterministic",
-      "ms": 39,
+      "ms": 38,
       "metrics": [
         {
           "label": "Dining",
@@ -1033,7 +1033,7 @@
       "outcome": "reply",
       "card": "comparison",
       "mode": "deterministic",
-      "ms": 41,
+      "ms": 38,
       "metrics": [
         {
           "label": "Selected period expenses",
@@ -1106,7 +1106,7 @@
       "outcome": "reply",
       "card": "history",
       "mode": "deterministic",
-      "ms": 32,
+      "ms": 31,
       "metrics": [
         {
           "label": "2025-06",
@@ -1141,7 +1141,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 31,
+      "ms": 30,
       "metrics": [
         {
           "label": "Income",
@@ -1176,7 +1176,7 @@
       "outcome": "reply",
       "card": "savings",
       "mode": "deterministic",
-      "ms": 32,
+      "ms": 30,
       "metrics": [
         {
           "label": "Savings",
@@ -1218,7 +1218,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 36,
+      "ms": 31,
       "metrics": [
         {
           "label": "Net expenses",
@@ -1255,7 +1255,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 32,
+      "ms": 30,
       "metrics": [
         {
           "label": "Income",
@@ -1292,7 +1292,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 32,
+      "ms": 31,
       "metrics": [
         {
           "label": "Income",
@@ -1329,7 +1329,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 32,
+      "ms": 31,
       "metrics": [
         {
           "label": "Net expenses",
@@ -1368,7 +1368,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 33,
+      "ms": 32,
       "metrics": [],
       "clarification": [
         "What is the balance of HDFC Salary as savings from 2025-06-01 to 2025-06-30?",
@@ -1405,7 +1405,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 31,
+      "ms": 32,
       "metrics": [],
       "clarification": [
         "How much did I spend on Swiggy Instamart as merchant from 2025-06-01 to 2025-06-30?",
@@ -1442,7 +1442,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 30,
+      "ms": 31,
       "metrics": [
         {
           "label": "Net expenses",
@@ -1480,7 +1480,7 @@
       "outcome": "reply",
       "card": "savings",
       "mode": "deterministic",
-      "ms": 39,
+      "ms": 32,
       "metrics": [
         {
           "label": "Savings",
@@ -1525,7 +1525,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 31,
+      "ms": 30,
       "metrics": [
         {
           "label": "Net expenses",
@@ -1569,7 +1569,7 @@
       "outcome": "reply",
       "card": "change",
       "mode": "deterministic",
-      "ms": 41,
+      "ms": 39,
       "metrics": [
         {
           "label": "Dining",
@@ -1611,7 +1611,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 31,
+      "ms": 30,
       "metrics": [],
       "checks": {
         "intent": {
@@ -1647,7 +1647,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 48,
+      "ms": 31,
       "metrics": [
         {
           "label": "Net expenses",
@@ -1684,7 +1684,7 @@
       "outcome": "reply",
       "card": "liabilities",
       "mode": "deterministic",
-      "ms": 31,
+      "ms": 35,
       "metrics": [
         {
           "label": "Liabilities",
@@ -1732,7 +1732,7 @@
       "outcome": "reply",
       "card": "utilization",
       "mode": "deterministic",
-      "ms": 30,
+      "ms": 33,
       "metrics": [
         {
           "unit": "percent",
@@ -1771,7 +1771,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 31,
+      "ms": 32,
       "metrics": [],
       "checks": {
         "intent": {
@@ -1800,7 +1800,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 30,
+      "ms": 31,
       "metrics": [
         {
           "label": "Recorded interest expenses",
@@ -1834,7 +1834,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 30,
+      "ms": 32,
       "metrics": [
         {
           "label": "Net cash movement",
@@ -1874,7 +1874,7 @@
       "outcome": "reply",
       "card": "accounts",
       "mode": "deterministic",
-      "ms": 30,
+      "ms": 32,
       "metrics": [
         {
           "label": "Reference Card",
@@ -1921,7 +1921,7 @@
       "outcome": "reply",
       "card": "netWorth",
       "mode": "deterministic",
-      "ms": 27,
+      "ms": 30,
       "metrics": [
         {
           "label": "Net worth",
@@ -1962,7 +1962,7 @@
       "outcome": "reply",
       "card": "savings",
       "mode": "deterministic",
-      "ms": 27,
+      "ms": 32,
       "metrics": [
         {
           "label": "Savings",
@@ -1995,7 +1995,7 @@
       "outcome": "reply",
       "card": "comparison",
       "mode": "deterministic",
-      "ms": 31,
+      "ms": 37,
       "metrics": [
         {
           "label": "Selected period expenses",
@@ -2045,7 +2045,7 @@
       "outcome": "reply",
       "card": "netWorth",
       "mode": "deterministic",
-      "ms": 28,
+      "ms": 32,
       "metrics": [
         {
           "label": "Net worth",
@@ -2088,7 +2088,7 @@
       "outcome": "reply",
       "card": "savings",
       "mode": "deterministic",
-      "ms": 676,
+      "ms": 3050,
       "metrics": [
         {
           "label": "Savings",
@@ -2128,7 +2128,7 @@
       "outcome": "reply",
       "card": "breakdown",
       "mode": "ollama",
-      "ms": 809,
+      "ms": 1013,
       "metrics": [
         {
           "label": "Healthcare",
@@ -2172,7 +2172,7 @@
       "outcome": "reply",
       "card": "quality",
       "mode": "deterministic",
-      "ms": 54,
+      "ms": 34,
       "metrics": [],
       "checks": {
         "intent": {
@@ -2238,7 +2238,7 @@
       "outcome": "reply",
       "card": "merchants",
       "mode": "ollama",
-      "ms": 60,
+      "ms": 63,
       "metrics": [
         {
           "label": "Care Clinic",
@@ -2367,7 +2367,7 @@
       "outcome": "reply",
       "card": "savings",
       "mode": "deterministic",
-      "ms": 29,
+      "ms": 30,
       "metrics": [
         {
           "label": "Savings",
@@ -2407,7 +2407,7 @@
       "outcome": "reply",
       "card": "accounts",
       "mode": "deterministic",
-      "ms": 29,
+      "ms": 42,
       "metrics": [
         {
           "label": "Reference Card",
@@ -2454,7 +2454,7 @@
       "outcome": "reply",
       "card": "netWorth",
       "mode": "ollama",
-      "ms": 28,
+      "ms": 32,
       "metrics": [
         {
           "label": "Net worth",
@@ -2542,7 +2542,7 @@
       "outcome": "reply",
       "card": "netWorth",
       "mode": "deterministic",
-      "ms": 3545,
+      "ms": 3556,
       "metrics": [
         {
           "label": "Net worth",
@@ -2588,7 +2588,7 @@
       "outcome": "reply",
       "card": "metrics",
       "mode": "deterministic",
-      "ms": 44,
+      "ms": 46,
       "metrics": [
         {
           "label": "Net cash movement",
@@ -2747,7 +2747,7 @@
         "intent": "netWorth",
         "period": "current"
       },
-      "interpretMs": 1368,
+      "interpretMs": 1773,
       "readStatus": 201,
       "metrics": [
         {
@@ -2765,7 +2765,7 @@
       ],
       "groundingProblems": [],
       "exact": true,
-      "totalMs": 1404,
+      "totalMs": 1814,
       "verdict": "live success"
     },
     {
@@ -2777,7 +2777,7 @@
         "intent": "summary",
         "period": "current"
       },
-      "interpretMs": 641,
+      "interpretMs": 578,
       "readStatus": 201,
       "metrics": [
         {
@@ -2799,7 +2799,7 @@
       ],
       "groundingProblems": [],
       "exact": true,
-      "totalMs": 686,
+      "totalMs": 634,
       "verdict": "wrong intent (grounded answer to a different question)"
     },
     {
@@ -2808,32 +2808,32 @@
       "expectedIntent": "expenses",
       "status": 201,
       "choice": {
-        "intent": "accounts",
+        "intent": "summary",
         "period": "current"
       },
-      "interpretMs": 572,
+      "interpretMs": 479,
       "readStatus": 201,
       "metrics": [
         {
-          "label": "Reference Card",
-          "value": "0.00"
+          "label": "Income",
+          "value": "40000.00"
         },
         {
-          "label": "Reference Loan",
-          "value": "96000.00"
+          "label": "Net expenses",
+          "value": "8000.00"
         },
         {
-          "label": "Reference Savings",
-          "value": "168000.00"
+          "label": "Savings",
+          "value": "32000.00"
         },
         {
-          "label": "Reference Wallet",
-          "value": "10000.00"
+          "label": "Net worth",
+          "value": "82000.00"
         }
       ],
       "groundingProblems": [],
-      "exact": false,
-      "totalMs": 626,
+      "exact": true,
+      "totalMs": 534,
       "verdict": "wrong intent (grounded answer to a different question)"
     },
     {
@@ -2842,16 +2842,12 @@
       "expectedIntent": "income",
       "status": 201,
       "choice": {
-        "intent": "cashFlow",
+        "intent": "summary",
         "period": "current"
       },
-      "interpretMs": 582,
+      "interpretMs": 470,
       "readStatus": 201,
       "metrics": [
-        {
-          "label": "Net cash movement",
-          "value": "128000.00"
-        },
         {
           "label": "Income",
           "value": "40000.00"
@@ -2859,11 +2855,19 @@
         {
           "label": "Net expenses",
           "value": "8000.00"
+        },
+        {
+          "label": "Savings",
+          "value": "32000.00"
+        },
+        {
+          "label": "Net worth",
+          "value": "82000.00"
         }
       ],
       "groundingProblems": [],
       "exact": true,
-      "totalMs": 637,
+      "totalMs": 523,
       "verdict": "wrong intent (grounded answer to a different question)"
     },
     {
@@ -2872,32 +2876,36 @@
       "expectedIntent": "merchants",
       "status": 201,
       "choice": {
-        "intent": "accounts",
+        "intent": "comparison",
         "period": "current"
       },
-      "interpretMs": 606,
+      "interpretMs": 462,
       "readStatus": 201,
       "metrics": [
         {
-          "label": "Reference Card",
+          "label": "Selected period expenses",
+          "value": "8000.00"
+        },
+        {
+          "label": "2026-11-01 to 2026-11-30",
           "value": "0.00"
         },
         {
-          "label": "Reference Loan",
-          "value": "96000.00"
+          "label": "Income change",
+          "value": "40000.00"
         },
         {
-          "label": "Reference Savings",
-          "value": "168000.00"
+          "label": "Expenses change",
+          "value": "8000.00"
         },
         {
-          "label": "Reference Wallet",
-          "value": "10000.00"
+          "label": "Savings change",
+          "value": "32000.00"
         }
       ],
       "groundingProblems": [],
       "exact": false,
-      "totalMs": 646,
+      "totalMs": 524,
       "verdict": "wrong intent (grounded answer to a different question)"
     },
     {
@@ -2909,7 +2917,7 @@
         "intent": "accounts",
         "period": "current"
       },
-      "interpretMs": 601,
+      "interpretMs": 515,
       "readStatus": 201,
       "metrics": [
         {
@@ -2931,7 +2939,7 @@
       ],
       "groundingProblems": [],
       "exact": true,
-      "totalMs": 633,
+      "totalMs": 562,
       "verdict": "live success"
     },
     {
@@ -2943,7 +2951,7 @@
         "intent": "comparison",
         "period": "current"
       },
-      "interpretMs": 631,
+      "interpretMs": 485,
       "readStatus": 201,
       "metrics": [
         {
@@ -2989,7 +2997,7 @@
       ],
       "groundingProblems": [],
       "exact": true,
-      "totalMs": 674,
+      "totalMs": 550,
       "verdict": "live success"
     },
     {
@@ -3001,7 +3009,7 @@
         "intent": "netWorthHistory",
         "period": "previous"
       },
-      "interpretMs": 616,
+      "interpretMs": 550,
       "readStatus": 201,
       "metrics": [
         {
@@ -3087,7 +3095,7 @@
       ],
       "groundingProblems": [],
       "exact": false,
-      "totalMs": 653,
+      "totalMs": 588,
       "verdict": "wrong intent (grounded answer to a different question)"
     },
     {
@@ -3096,32 +3104,32 @@
       "expectedIntent": "categories",
       "status": 201,
       "choice": {
-        "intent": "accounts",
+        "intent": "summary",
         "period": "current"
       },
-      "interpretMs": 583,
+      "interpretMs": 453,
       "readStatus": 201,
       "metrics": [
         {
-          "label": "Reference Card",
-          "value": "0.00"
+          "label": "Income",
+          "value": "40000.00"
         },
         {
-          "label": "Reference Loan",
-          "value": "96000.00"
+          "label": "Net expenses",
+          "value": "8000.00"
         },
         {
-          "label": "Reference Savings",
-          "value": "168000.00"
+          "label": "Savings",
+          "value": "32000.00"
         },
         {
-          "label": "Reference Wallet",
-          "value": "10000.00"
+          "label": "Net worth",
+          "value": "82000.00"
         }
       ],
       "groundingProblems": [],
       "exact": false,
-      "totalMs": 639,
+      "totalMs": 507,
       "verdict": "wrong intent (grounded answer to a different question)"
     },
     {
@@ -3133,7 +3141,7 @@
         "intent": "netWorth",
         "period": "current"
       },
-      "interpretMs": 596,
+      "interpretMs": 507,
       "readStatus": 201,
       "metrics": [
         {
@@ -3151,7 +3159,7 @@
       ],
       "groundingProblems": [],
       "exact": true,
-      "totalMs": 649,
+      "totalMs": 560,
       "verdict": "wrong intent (grounded answer to a different question)"
     },
     {
@@ -3163,12 +3171,12 @@
         "intent": "quality",
         "period": "current"
       },
-      "interpretMs": 528,
+      "interpretMs": 568,
       "readStatus": 201,
       "metrics": [],
       "groundingProblems": [],
       "exact": true,
-      "totalMs": 582,
+      "totalMs": 615,
       "verdict": "live success"
     },
     {
@@ -3180,7 +3188,7 @@
         "intent": "creditUtilization",
         "period": "current"
       },
-      "interpretMs": 595,
+      "interpretMs": 553,
       "readStatus": 201,
       "metrics": [
         {
@@ -3191,7 +3199,7 @@
       ],
       "groundingProblems": [],
       "exact": true,
-      "totalMs": 648,
+      "totalMs": 603,
       "verdict": "live success"
     },
     {
@@ -3203,7 +3211,7 @@
         "intent": "summary",
         "period": "current"
       },
-      "interpretMs": 522,
+      "interpretMs": 533,
       "readStatus": 201,
       "metrics": [
         {
@@ -3225,7 +3233,7 @@
       ],
       "groundingProblems": [],
       "exact": true,
-      "totalMs": 570,
+      "totalMs": 583,
       "verdict": "live success"
     },
     {
@@ -3237,7 +3245,7 @@
         "intent": "cashFlow",
         "period": "current"
       },
-      "interpretMs": 537,
+      "interpretMs": 562,
       "readStatus": 201,
       "metrics": [
         {
@@ -3255,7 +3263,7 @@
       ],
       "groundingProblems": [],
       "exact": true,
-      "totalMs": 595,
+      "totalMs": 614,
       "verdict": "live success"
     }
   ]

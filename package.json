@@ -32,7 +32,15 @@
     "health": "bash scripts/health.sh",
     "imports:verify": "node --env-file=.env scripts/verify-statement-import.mjs",
     "imports:verify-recovery": "node --env-file=.env scripts/verify-import-recovery.mjs",
-    "imports:benchmark": "services/ai/.venv/bin/python scripts/benchmark-statements.py"
+    "imports:benchmark": "services/ai/.venv/bin/python scripts/benchmark-statements.py",
+    "budgets:verify": "node --env-file=.env scripts/verify-budgets.mjs",
+    "goals:verify": "node --env-file=.env scripts/verify-goals.mjs",
+    "planning:verify": "pnpm --filter @finora/api exec jest tests/planning.test.ts && pnpm budgets:verify && pnpm goals:verify",
+    "planning:verify-browser": "bash scripts/verify-planning-browser.sh",
+    "phase6:evaluate": "node --env-file=.env scripts/evaluate-phase6.mjs",
+    "phase6:verify-security": "node --env-file=.env scripts/verify-phase6-security.mjs",
+    "phase6:benchmark": "node --env-file=.env scripts/benchmark-phase6.mjs",
+    "phase6:acceptance": "pnpm planning:verify && pnpm phase6:verify-security && pnpm phase6:evaluate && pnpm planning:verify-browser"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

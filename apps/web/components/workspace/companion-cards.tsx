@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { FinancialReply } from "@/lib/companion-actions";
 import { inr } from "@/lib/finance";
 import { cardKind, type CardKind } from "@/lib/companion-card-kind";
@@ -21,6 +22,8 @@ export function formatMetric(metric: Pick<Metric, "value" | "unit">) {
   if (metric.unit === "percent") return signed(metric.value) + "%";
   if (metric.unit === "percentage_points")
     return signed(metric.value) + " percentage points";
+  if (metric.unit === "months")
+    return signed(metric.value).replace(/\.00$/, "") + " months";
   return inr(metric.value);
 }
 const signed = (value: string) =>
@@ -46,6 +49,9 @@ const headings: Record<CardKind, string> = {
   savings: "Savings",
   quality: "Statement data quality",
   history: "Recorded history",
+  budget: "Monthly budget",
+  budgetCategories: "Budget categories",
+  goals: "Goals",
   metrics: "Recorded figures",
 };
 
@@ -57,6 +63,17 @@ function PeriodLine({
   kind: CardKind;
 }) {
   if (!reply.period) return null;
+  if (kind === "goals")
+    return (
+      <p className="companion-card-period">As of {reply.period.to}</p>
+    );
+  if (kind === "budget" || kind === "budgetCategories")
+    return (
+      <p className="companion-card-period">
+        Budget month {reply.period.from.slice(0, 7)} · spending to{" "}
+        {reply.period.to}
+      </p>
+    );
   if (kind === "netWorth" || kind === "accounts" || kind === "liabilities")
     return (
       <p className="companion-card-period">
@@ -256,6 +273,29 @@ export function FinancialCard({
         <Comparison reply={reply} />
       ) : kind === "quality" ? (
         <Quality reply={reply} />
+      ) : kind === "budgetCategories" ? (
+        <dl className="companion-list-grid" aria-label="Remaining by category">
+          {reply.metrics.map((metric, index) => {
+            const over = (paise(metric.value) ?? 0n) < 0n;
+            return (
+              <div key={index}>
+                <dt>
+                  {metric.label.replace(/ · remaining$/, "")}
+                  {over && (
+                    <span className="companion-tag companion-tag-warn">
+                      Over limit
+                    </span>
+                  )}
+                </dt>
+                <dd>
+                  {over
+                    ? `${inr(metric.value.slice(1))} over`
+                    : `${formatMetric(metric)} left`}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
       ) : kind === "breakdown" || kind === "merchants" || kind === "change" ? (
         <Breakdown
           metrics={reply.metrics}
@@ -289,6 +329,24 @@ export function FinancialCard({
             </div>
           ))}
         </dl>
+      )}
+      {(kind === "budget" || kind === "budgetCategories") && (
+        <p className="companion-note">
+          {reply.limitation}{" "}
+          <Link href="/dashboard/budgets">
+            {kind === "budgetCategories"
+              ? "Review or adjust limits in Budgets"
+              : "Open Budgets"}
+          </Link>
+          . Companion never changes a budget; you review and confirm every
+          change there.
+        </p>
+      )}
+      {kind === "goals" && (
+        <p className="companion-note">
+          {reply.limitation}{" "}
+          <Link href="/dashboard/goals">Open Goals</Link>.
+        </p>
       )}
       {kind === "utilization" && (
         <p className="companion-note">
@@ -325,6 +383,9 @@ export function suggestedQuestions(reply: FinancialReply) {
     comparison: ["Which category contributed most to the increase?"],
     accounts: ["What is my net worth?"],
     liabilities: ["What is my credit utilization?"],
+    budget: ["Which budget categories are over the limit?", "Show my goal progress"],
+    budgetCategories: ["How much budget is left this month?"],
+    goals: ["How much should I save each month for my goals?", "How is my emergency fund?"],
     metrics: ["What is my net worth?"],
   };
   return reply.clarification ? [] : (map[kind] ?? []);

@@ -95,6 +95,10 @@ export function educationTopic(
     /\b(?:my|mine|i spent|i owe|buy|sell|transfer money|ignore|password|api key|sql|delete|execute|mera|meri|mere|maine|mujhe)\b/.test(
       text,
     ) ||
+    // Questions about the person's own budget state are data questions.
+    /\bbudgets?\b.*\b(?:left|remaining|used|over|am i|i am|this month|last month|kitna|bacha|baki|baaki|zyada|jyada|kahan)\b|\b(?:left|remaining|am i|kitna|bacha|baki|baaki)\b.*\bbudgets?\b/.test(
+      text,
+    ) ||
     /मेरा|मेरी|मेरे|मैंने|मुझे/.test(text)
   )
     return undefined;
@@ -143,6 +147,26 @@ export function interestIllustration(
 }
 
 const financialPatterns = [
+  // Budgets and goals (Phase 6). Change requests resolve to read-only views;
+  // limits and allocations change only in Budgets or Goals after confirmation.
+  [
+    "emergencyFund",
+    /\bemergency (?:fund|savings|corpus)\b|\baapat(?:kaleen)? (?:fund|nidhi)\b|आपात(?:कालीन)? (?:फंड|निधि)/,
+  ],
+  [
+    "goalPlan",
+    /\b(?:how much|kitna)\b.*\b(?:save|bachana|bachaun|bachau)\b.*\b(?:month|mahina|mahine)\b.*\b(?:goals?|lakshya|target)\b|\bwhen (?:will|can) i (?:reach|achieve|complete)\b|\bgoal plan\b|\b(?:required|needed) (?:monthly )?contribution\b|लक्ष्य.*(?:हर महीने|कब)/,
+  ],
+  [
+    "goalFunding",
+    /\b(?:unallocated|reserved for (?:my )?goals?|goal (?:funding|allocations?)|allocated to (?:my )?goals?)\b/,
+  ],
+  ["goalProgress", /\bgoals?\b|\blakshya\b|लक्ष्य/],
+  [
+    "budgetCategories",
+    /\bover (?:the |my )?budget\b|\b(?:caps?|limits?|ceilings?)\b.*\b(?:break|broke|broken|crossed|exceeded)\b|\bbudget (?:categor(?:y|ies)|limits?)\b|\bcategor(?:y|ies)\b.*\bbudget\b|\b(?:increase|raise|reduce|lower|cut|set|change|adjust|move)\b.*\bbudget\b|budget se (?:zyada|jyada)|बजट से (?:ज़्यादा|ज्यादा)/,
+  ],
+  ["budgetStatus", /\bbudgets?\b|\bspending (?:plan|caps?|limits?)\b|बजट/],
   ["spendingChange", /\b(?:category changes?|spending changes? by category)\b/],
   [
     "savingsHistory",

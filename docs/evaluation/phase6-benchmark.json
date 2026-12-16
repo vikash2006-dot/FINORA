@@ -1,0 +1,268 @@
+{
+  "generatedAt": "2026-12-16T11:27:00.939Z",
+  "hardware": {
+    "cpu": "Apple M2",
+    "cores": 8,
+    "memoryGb": 16
+  },
+  "runtime": "Host Node.js NestJS build (apps/api/dist) + FastAPI on loopback, local Supabase PostgreSQL in Colima",
+  "method": "3 warm-up then 20 measured requests per operation and size, paced at ≤2 requests/s over HTTP with authentication.",
+  "sizes": {
+    "100": {
+      "journals": 100,
+      "reconciliation": {
+        "budgetSpent": "4.50",
+        "independentSql": "4.50",
+        "matches": true
+      },
+      "budgetPeriod": {
+        "n": 20,
+        "median": 28.4,
+        "p90": 31.8,
+        "p95": 33,
+        "max": 574.2
+      },
+      "budgetHistory12": {
+        "n": 20,
+        "median": 29.6,
+        "p90": 31.9,
+        "p95": 32,
+        "max": 39.6
+      },
+      "budgetSuggestions": {
+        "n": 20,
+        "median": 24,
+        "p90": 26.1,
+        "p95": 26.7,
+        "max": 27.4
+      },
+      "budgetSimulation": {
+        "n": 20,
+        "median": 27.2,
+        "p90": 29.1,
+        "p95": 30.7,
+        "max": 31.2
+      },
+      "goalsList": {
+        "n": 20,
+        "median": 25,
+        "p90": 30.8,
+        "p95": 34.2,
+        "max": 38.1
+      },
+      "planningReduction": {
+        "n": 20,
+        "median": 25.5,
+        "p90": 28,
+        "p95": 28.3,
+        "max": 28.6
+      },
+      "planningCapacity": {
+        "n": 20,
+        "median": 25.3,
+        "p90": 26.7,
+        "p95": 26.9,
+        "max": 33.2
+      },
+      "companionBudgetStatus": {
+        "n": 20,
+        "median": 59.3,
+        "p90": 61.5,
+        "p95": 61.8,
+        "max": 64.5
+      },
+      "companionGoalProgress": {
+        "n": 20,
+        "median": 57.9,
+        "p90": 61.1,
+        "p95": 66.5,
+        "max": 68.7
+      }
+    },
+    "1000": {
+      "journals": 1000,
+      "reconciliation": {
+        "budgetSpent": "254.75",
+        "independentSql": "254.75",
+        "matches": true
+      },
+      "budgetPeriod": {
+        "n": 20,
+        "median": 39.7,
+        "p90": 43.1,
+        "p95": 43.6,
+        "max": 43.8
+      },
+      "budgetHistory12": {
+        "n": 20,
+        "median": 38,
+        "p90": 40.8,
+        "p95": 42.4,
+        "max": 43.8
+      },
+      "budgetSuggestions": {
+        "n": 20,
+        "median": 31.3,
+        "p90": 34.5,
+        "p95": 57.7,
+        "max": 117.1
+      },
+      "budgetSimulation": {
+        "n": 20,
+        "median": 37,
+        "p90": 40.6,
+        "p95": 41.2,
+        "max": 42
+      },
+      "goalsList": {
+        "n": 20,
+        "median": 27.5,
+        "p90": 30.2,
+        "p95": 33.1,
+        "max": 35.3
+      },
+      "planningReduction": {
+        "n": 20,
+        "median": 31.1,
+        "p90": 33,
+        "p95": 34.4,
+        "max": 413.4
+      },
+      "planningCapacity": {
+        "n": 20,
+        "median": 21.8,
+        "p90": 26.5,
+        "p95": 26.8,
+        "max": 27.2
+      },
+      "companionBudgetStatus": {
+        "n": 20,
+        "median": 62.8,
+        "p90": 73.5,
+        "p95": 76.8,
+        "max": 78.4
+      },
+      "companionGoalProgress": {
+        "n": 20,
+        "median": 60.5,
+        "p90": 62.3,
+        "p95": 62.7,
+        "max": 69.1
+      }
+    },
+    "10000": {
+      "journals": 10000,
+      "reconciliation": {
+        "budgetSpent": "2727.00",
+        "independentSql": "2727.00",
+        "matches": true
+      },
+      "budgetPeriod": {
+        "n": 20,
+        "median": 99.3,
+        "p90": 101.4,
+        "p95": 101.6,
+        "max": 103.5
+      },
+      "budgetHistory12": {
+        "n": 20,
+        "median": 83.8,
+        "p90": 100.6,
+        "p95": 101.5,
+        "max": 136
+      },
+      "budgetSuggestions": {
+        "n": 20,
+        "median": 78.6,
+        "p90": 84.6,
+        "p95": 84.8,
+        "max": 85.5
+      },
+      "budgetSimulation": {
+        "n": 20,
+        "median": 90,
+        "p90": 97.8,
+        "p95": 100,
+        "max": 106.2
+      },
+      "goalsList": {
+        "n": 20,
+        "median": 41.6,
+        "p90": 48.7,
+        "p95": 67.1,
+        "max": 96.8
+      },
+      "planningReduction": {
+        "n": 20,
+        "median": 59.7,
+        "p90": 71.9,
+        "p95": 72.2,
+        "max": 111.1
+      },
+      "planningCapacity": {
+        "n": 20,
+        "median": 21.1,
+        "p90": 26.2,
+        "p95": 26.9,
+        "max": 32.9
+      },
+      "companionBudgetStatus": {
+        "n": 20,
+        "median": 117.8,
+        "p90": 126.1,
+        "p95": 134,
+        "max": 150.7
+      },
+      "companionGoalProgress": {
+        "n": 20,
+        "median": 70.2,
+        "p90": 73.7,
+        "p95": 75.2,
+        "max": 75.5
+      }
+    }
+  },
+  "concurrency": {
+    "1": {
+      "operation": "budget period (10,000 transactions)",
+      "n": 20,
+      "median": 95.1,
+      "p90": 98.1,
+      "p95": 98.3,
+      "max": 99.3
+    },
+    "3": {
+      "operation": "budget period (10,000 transactions)",
+      "n": 21,
+      "median": 128.1,
+      "p90": 192,
+      "p95": 209.6,
+      "max": 211.2
+    },
+    "5": {
+      "operation": "budget period (10,000 transactions)",
+      "n": 20,
+      "median": 172.6,
+      "p90": 257.1,
+      "p95": 271.7,
+      "max": 273.2
+    },
+    "allocationRace": {
+      "clients": 5,
+      "succeeded": 1,
+      "rejected": 4,
+      "reserved": "7000.00",
+      "unallocated": "3000.00",
+      "overAllocated": false
+    }
+  },
+  "ollamaInterpretation": {
+    "model": "llama3.2:latest (loopback)",
+    "accepted": 20,
+    "n": 20,
+    "median": 553.5,
+    "p90": 622.1,
+    "p95": 626.9,
+    "max": 661.6
+  }
+}

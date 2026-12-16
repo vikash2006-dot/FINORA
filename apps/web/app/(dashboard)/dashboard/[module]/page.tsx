@@ -10,6 +10,10 @@ import { notFound } from "next/navigation";
 import { modules } from "@/components/layout/modules";
 import { accountState, api } from "@/lib/api";
 import { Settings } from "@/components/forms/settings";
+import { BudgetWorkspace } from "@/components/planning/budgets";
+import { GoalsWorkspace } from "@/components/planning/goals";
+import type { Category } from "@/lib/finance";
+import { dateToday } from "@/lib/finance";
 
 export default async function ModulePage({
   params,
@@ -42,6 +46,47 @@ export default async function ModulePage({
     );
   if (module === "transactions")
     return <TransactionsScreen search={await searchParams} />;
+  if (module === "budgets") {
+    const zone = (await accountState()).profile.timezone;
+    // Current periods first: reading them records newly crossed alerts.
+    const periods = await api<Parameters<typeof BudgetWorkspace>[0]["periods"]>(
+      "/budgets/current",
+    );
+    const [plans, alerts, categories, suggestions] = await Promise.all([
+      api<Parameters<typeof BudgetWorkspace>[0]["plans"]>("/budgets"),
+      api<Parameters<typeof BudgetWorkspace>[0]["alerts"]>("/budgets/alerts"),
+      api<Category[]>("/categories"),
+      api<Parameters<typeof BudgetWorkspace>[0]["suggestions"]>("/budgets/suggestions"),
+    ]);
+    return (
+      <BudgetWorkspace
+        plans={plans}
+        periods={periods}
+        alerts={alerts}
+        categories={categories}
+        suggestions={suggestions}
+        month={dateToday(zone).slice(0, 7)}
+      />
+    );
+  }
+  if (module === "goals") {
+    const [list, categories, hint] = await Promise.all([
+      api<{
+        goals: Parameters<typeof GoalsWorkspace>[0]["goals"];
+        funding: Parameters<typeof GoalsWorkspace>[0]["funding"];
+      }>("/goals"),
+      api<Category[]>("/categories"),
+      api<Parameters<typeof GoalsWorkspace>[0]["hint"]>("/goals/capacity-hint"),
+    ]);
+    return (
+      <GoalsWorkspace
+        goals={list.goals}
+        funding={list.funding}
+        categories={categories}
+        hint={hint}
+      />
+    );
+  }
   if (module === "analytics")
     return <LiveOverview search={await searchParams} analytics />;
   if (module === "companion") {

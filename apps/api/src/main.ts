@@ -17,6 +17,9 @@ import { CompanionController } from "./finance/companion";
 import { FinanceController } from "./finance/controller";
 import { FinanceService } from "./finance/service";
 import { FinanceAnalytics } from "./finance/analytics";
+import { BudgetService } from "./finance/budgets";
+import { GoalService } from "./finance/goals";
+import { BudgetController, GoalController } from "./finance/planning-controller";
 import { ImportController } from "./imports/controller";
 import { Imports } from "./imports/service";
 import { Database } from "./database/database";
@@ -39,6 +42,8 @@ import { correlation, HttpErrors } from "./common/http";
   controllers: [
     HealthController,
     FinanceController,
+    BudgetController,
+    GoalController,
     CompanionController,
     CompanionInternalController,
     ImportController,
@@ -53,6 +58,8 @@ import { correlation, HttpErrors } from "./common/http";
     FinanceService,
     Imports,
     FinanceAnalytics,
+    BudgetService,
+    GoalService,
     CompanionHistory,
     CompanionTools,
     CompanionRuns,

@@ -268,6 +268,33 @@ export class PrivacyController {
           orderBy: [{ effectiveDate: "asc" }, { id: "asc" }],
         }),
       },
+      planning: {
+        budgets: await tx.budgetPlan.findMany({
+          where: { userId },
+          omit: { userId: true },
+          include: {
+            revisions: {
+              omit: { userId: true },
+              include: { limits: { omit: { userId: true } } },
+              orderBy: { revision: "asc" },
+            },
+            alerts: { omit: { userId: true }, orderBy: { createdAt: "asc" } },
+          },
+          orderBy: { createdAt: "asc" },
+        }),
+        goals: await tx.goal.findMany({
+          where: { userId },
+          omit: { userId: true },
+          include: {
+            allocations: {
+              omit: { userId: true },
+              orderBy: { createdAt: "asc" },
+            },
+            milestones: { omit: { userId: true } },
+          },
+          orderBy: { createdAt: "asc" },
+        }),
+      },
       consentHistory: await tx.consent.findMany({
         where: { userId },
         orderBy: { sequence: "asc" },

@@ -45,8 +45,6 @@ const groups = [
   { label: "Preferences", items: ["vault", "settings"] },
 ] as const;
 const future = new Set([
-  "budgets",
-  "goals",
   "investments",
   "simulator",
   "health-score",

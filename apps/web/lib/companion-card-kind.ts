@@ -19,6 +19,9 @@ export type CardKind =
   | "savings"
   | "quality"
   | "history"
+  | "budget"
+  | "budgetCategories"
+  | "goals"
   | "metrics";
 
 const kinds: Record<string, CardKind> = {
@@ -38,6 +41,12 @@ const kinds: Record<string, CardKind> = {
   netWorthHistory: "history",
   accountHistory: "history",
   savingsHistory: "history",
+  budgetStatus: "budget",
+  budgetCategories: "budgetCategories",
+  goalProgress: "goals",
+  goalFunding: "goals",
+  goalPlan: "goals",
+  emergencyFund: "goals",
 };
 
 export function cardKind(reply: Reply): CardKind {

@@ -28,7 +28,7 @@ class Strict(BaseModel):
 class Metric(Strict):
     label: str = Field(min_length=1, max_length=180)
     value: str = Field(pattern=r"^-?[0-9]{1,20}\.[0-9]{2}$")
-    unit: Literal["percent", "percentage_points"] | None = None
+    unit: Literal["percent", "percentage_points", "months"] | None = None
 
 
 class Period(Strict):
@@ -69,7 +69,7 @@ class Orchestration(Strict):
 
 
 class MetricSignal(Strict):
-    unit: Literal["INR", "percent", "percentage_points"]
+    unit: Literal["INR", "percent", "percentage_points", "months"]
     direction: Literal["negative", "zero", "positive"]
 
 
@@ -78,7 +78,8 @@ class FinancialPlan(Strict):
     tool: Literal["summary", "expenses", "income", "netWorth", "netWorthHistory", "merchants",
                   "recent", "savings", "cashFlow", "accounts", "liabilities", "categories",
                   "quality", "comparison", "spendingEntity", "accountEntity", "creditUtilization",
-                  "accountHistory", "savingsHistory", "interestPaid", "spendingChange", "recentExpenses"]
+                  "accountHistory", "savingsHistory", "interestPaid", "spendingChange", "recentExpenses",
+                  "budgetStatus", "budgetCategories", "goalProgress", "goalFunding", "goalPlan", "emergencyFund"]
     signals: list[MetricSignal] = Field(min_length=1, max_length=25)
 
 

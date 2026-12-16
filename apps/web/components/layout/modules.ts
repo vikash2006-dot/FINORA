@@ -42,7 +42,11 @@ export const modules = {
     "Plan monthly spending across your priorities.",
     ChartPie,
   ],
-  goals: ["Goals", "Build a plan for the things you want to save for.", Target],
+  goals: [
+    "Goals",
+    "Reserve savings for the things that matter and plan contributions.",
+    Target,
+  ],
   investments: [
     "Investments",
     "Track how your portfolio changes over time.",

@@ -6,7 +6,7 @@ import { browserReply } from "./companion-reply";
 type Metric = {
   label: string;
   value: string;
-  unit?: "percent" | "percentage_points";
+  unit?: "percent" | "percentage_points" | "months";
 };
 export type FinancialEvidence = {
   id: string;

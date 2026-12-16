@@ -577,6 +577,7 @@ export async function LiveOverview({
           )}
         </>
       )}
+      {!analytics && <PlanningSummary />}
       {!analytics && state.financial && (
         <Panel title="Onboarding estimates">
           <p className="muted">
@@ -609,6 +610,77 @@ export async function LiveOverview({
     </div>
   );
 }
+/** Budget and goal summary for the Overview, from the same APIs as the workspaces. */
+async function PlanningSummary() {
+  const [periods, goals] = await Promise.all([
+    api<
+      {
+        plan: { id: string; name: string; status: string };
+        overall: { limit: string; spent: string; remaining: string; utilization: string | null };
+        categories: { status: string }[];
+      }[]
+    >("/budgets/current").catch(() => []),
+    api<{
+      goals: { id: string; name: string; allocated: string; target: string; progress: string | null }[];
+      funding: { totals: { allocated: string; unallocated: string; shortfall: string } };
+    }>("/goals").catch(() => null),
+  ]);
+  const budget = periods.find((item) => item.plan.status === "active") ?? periods[0];
+  return (
+    <div className="finance-grid plan-overview">
+      <Panel title="This month's budget">
+        {budget ? (
+          <PrivateRegion>
+            <p>
+              <strong>
+                <PrivateValue>{inr(budget.overall.spent)}</PrivateValue>
+              </strong>{" "}
+              of <PrivateValue>{inr(budget.overall.limit)}</PrivateValue>{" "}
+              spent
+              {budget.overall.utilization !== null &&
+                ` · ${budget.overall.utilization}%`}
+            </p>
+            <p className="muted small">
+              {budget.categories.filter((item) => item.status === "over").length}{" "}
+              categories over their limit · {budget.plan.name}
+            </p>
+          </PrivateRegion>
+        ) : (
+          <p className="empty">No budget covers this month.</p>
+        )}
+        <Link href="/dashboard/budgets">
+          {budget ? "Open budgets" : "Create a budget"}
+        </Link>
+      </Panel>
+      <Panel title="Goals">
+        {goals?.goals.length ? (
+          <PrivateRegion>
+            <ul className="demo-list">
+              {goals.goals.slice(0, 3).map((goal) => (
+                <li key={goal.id}>
+                  {goal.name}
+                  <strong>{goal.progress ?? "0.00"}%</strong>
+                </li>
+              ))}
+            </ul>
+            <p className="muted small">
+              Reserved{" "}
+              <PrivateValue>{inr(goals.funding.totals.allocated)}</PrivateValue>{" "}
+              · unallocated{" "}
+              <PrivateValue>{inr(goals.funding.totals.unallocated)}</PrivateValue>
+            </p>
+          </PrivateRegion>
+        ) : (
+          <p className="empty">No goals yet.</p>
+        )}
+        <Link href="/dashboard/goals">
+          {goals?.goals.length ? "Open goals" : "Create a goal"}
+        </Link>
+      </Panel>
+    </div>
+  );
+}
+
 export async function AccountsScreen({
   search,
   liabilities = false,

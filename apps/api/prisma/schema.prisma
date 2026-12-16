@@ -36,6 +36,8 @@ model User {
   imports StatementImport[]
   companionConversations CompanionConversation[]
   companionRuns CompanionRun[]
+  budgetPlans BudgetPlan[]
+  goals Goal[]
 
   @@map("users")
 }
@@ -171,6 +173,7 @@ model LedgerAccount {
   entries LedgerEntry[]
   counterpartJournals FinancialJournal[] @relation("Counterpart")
   categories FinanceCategory[]
+  goalAllocations GoalAllocationEvent[]
   @@unique([userId, id])
   @@unique([userId, id, currency])
   @@index([userId, classification, archivedAt])
@@ -192,6 +195,8 @@ model FinanceCategory {
   archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
   journals FinancialJournal[]
   rules FinanceRule[]
+  budgetLimits BudgetRevisionLimit[]
+  budgetAlerts BudgetAlert[]
   @@unique([userId, id])
   @@unique([userId, classification, normalizedName])
   @@map("transaction_categories")
@@ -236,6 +241,7 @@ model FinancialJournal {
   counterpartId String? @map("counterpart_id") @db.Uuid
   counterpart LedgerAccount? @relation("Counterpart", fields: [userId, counterpartId, currency], references: [userId, id, currency], onDelete: NoAction)
   entries LedgerEntry[]
+  goalAllocations GoalAllocationEvent[]
   @@unique([userId, id])
   @@unique([userId, id, currency])
   @@unique([userId, reversalOfId])
@@ -364,4 +370,130 @@ model CompanionRun {
   @@index([expiresAt])
   @@index([parentId])
   @@map("companion_runs")
+}
+
+// Phase 6 planning records. None of these create journals or balances.
+model BudgetPlan {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name String
+  currency String @default("INR")
+  recurrence String
+  startMonth DateTime @map("start_month") @db.Date
+  endMonth DateTime? @map("end_month") @db.Date
+  status String @default("active")
+  revision Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  revisions BudgetRevision[]
+  alerts BudgetAlert[]
+  @@unique([userId, id])
+  @@index([userId, status])
+  @@map("budget_plans")
+}
+
+model BudgetRevision {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  planId String @map("plan_id") @db.Uuid
+  plan BudgetPlan @relation(fields: [userId, planId], references: [userId, id], onDelete: Cascade)
+  revision Int
+  effectiveMonth DateTime @map("effective_month") @db.Date
+  overallLimit Decimal @map("overall_limit") @db.Decimal(16, 2)
+  allowOverallocation Boolean @default(false) @map("allow_overallocation")
+  overallThresholds Int[] @default([50, 80, 100]) @map("overall_thresholds")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  limits BudgetRevisionLimit[]
+  @@unique([userId, id])
+  @@unique([planId, revision])
+  @@index([userId, planId, effectiveMonth])
+  @@map("budget_revisions")
+}
+
+model BudgetRevisionLimit {
+  userId String @map("user_id") @db.Uuid
+  revisionId String @map("revision_id") @db.Uuid
+  revision BudgetRevision @relation(fields: [userId, revisionId], references: [userId, id], onDelete: Cascade)
+  categoryId String @map("category_id") @db.Uuid
+  category FinanceCategory @relation(fields: [userId, categoryId], references: [userId, id], onDelete: Cascade)
+  limitAmount Decimal @map("limit_amount") @db.Decimal(16, 2)
+  rollover String @default("none")
+  thresholds Int[] @default([50, 80, 100])
+  @@id([revisionId, categoryId])
+  @@index([userId, categoryId])
+  @@map("budget_revision_limits")
+}
+
+model BudgetAlert {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  planId String @map("plan_id") @db.Uuid
+  plan BudgetPlan @relation(fields: [userId, planId], references: [userId, id], onDelete: Cascade)
+  month DateTime @db.Date
+  categoryId String? @map("category_id") @db.Uuid
+  category FinanceCategory? @relation(fields: [userId, categoryId], references: [userId, id], onDelete: Cascade)
+  kind String
+  threshold Int?
+  dedupeKey String @map("dedupe_key")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  readAt DateTime? @map("read_at") @db.Timestamptz(3)
+  dismissedAt DateTime? @map("dismissed_at") @db.Timestamptz(3)
+  @@unique([userId, id])
+  @@unique([userId, dedupeKey])
+  @@index([userId, createdAt])
+  @@map("budget_alerts")
+}
+
+model Goal {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name String
+  category String
+  targetAmount Decimal @map("target_amount") @db.Decimal(16, 2)
+  currency String @default("INR")
+  targetDate DateTime? @map("target_date") @db.Date
+  priority String @default("medium")
+  status String @default("active")
+  monthlyContribution Decimal? @map("monthly_contribution") @db.Decimal(16, 2)
+  sortOrder Int @default(0) @map("sort_order")
+  plan Json @default("{}")
+  revision Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  allocations GoalAllocationEvent[]
+  milestones GoalMilestone[]
+  @@unique([userId, id])
+  @@index([userId, status])
+  @@map("goals")
+}
+
+model GoalAllocationEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  goalId String @map("goal_id") @db.Uuid
+  goal Goal @relation(fields: [userId, goalId], references: [userId, id], onDelete: Cascade)
+  accountId String @map("account_id") @db.Uuid
+  account LedgerAccount @relation(fields: [userId, accountId], references: [userId, id], onDelete: Cascade)
+  kind String
+  amount Decimal @db.Decimal(16, 2)
+  linkedJournalId String? @map("linked_journal_id") @db.Uuid
+  linkedJournal FinancialJournal? @relation(fields: [userId, linkedJournalId], references: [userId, id], onDelete: Cascade)
+  note String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@unique([userId, id])
+  @@index([userId, accountId])
+  @@index([userId, goalId, createdAt])
+  @@map("goal_allocation_events")
+}
+
+model GoalMilestone {
+  userId String @map("user_id") @db.Uuid
+  goalId String @map("goal_id") @db.Uuid
+  goal Goal @relation(fields: [userId, goalId], references: [userId, id], onDelete: Cascade)
+  threshold Int
+  achievedAt DateTime @default(now()) @map("achieved_at") @db.Timestamptz(3)
+  @@id([goalId, threshold])
+  @@map("goal_milestones")
 }
