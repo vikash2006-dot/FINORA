@@ -19,7 +19,10 @@ import { FinanceService } from "./finance/service";
 import { FinanceAnalytics } from "./finance/analytics";
 import { BudgetService } from "./finance/budgets";
 import { GoalService } from "./finance/goals";
-import { BudgetController, GoalController } from "./finance/planning-controller";
+import {
+  BudgetController,
+  GoalController,
+} from "./finance/planning-controller";
 import { CompanionProposalController } from "./finance/companion-proposals";
 import { ImportController } from "./imports/controller";
 import { IntelligenceStore } from "./intelligence/common";
@@ -51,6 +54,8 @@ import { HealthController } from "./health/health";
 import { loadEnv } from "./config/env";
 import { correlation, HttpErrors } from "./common/http";
 
+const restrictedPreview = process.env.FINORA_RESTRICTED_PREVIEW === "1";
+
 @Module({
   imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
   controllers: [
@@ -64,9 +69,10 @@ import { correlation, HttpErrors } from "./common/http";
     ReportController,
     IntelligencePreferencesController,
     CompanionController,
-    CompanionInternalController,
     CompanionProposalController,
-    ImportController,
+    ...(restrictedPreview
+      ? []
+      : [ImportController, CompanionInternalController]),
     UsersController,
     ProfileController,
     PreferencesController,
@@ -76,7 +82,7 @@ import { correlation, HttpErrors } from "./common/http";
   providers: [
     Database,
     FinanceService,
-    Imports,
+    ...(restrictedPreview ? [] : [Imports]),
     FinanceAnalytics,
     BudgetService,
     GoalService,

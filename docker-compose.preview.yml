@@ -1,0 +1,99 @@
+# Standalone cloud preview. Use docker compose -f docker-compose.preview.yml.
+services:
+  gateway:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      FINORA_PREVIEW_HOST: ${FINORA_PREVIEW_HOST:?Set the preview DNS hostname}
+      FINORA_PREVIEW_USER: ${FINORA_PREVIEW_USER:?Set the preview gateway username}
+      FINORA_PREVIEW_PASSWORD_HASH: ${FINORA_PREVIEW_PASSWORD_HASH:?Set a Caddy bcrypt hash}
+    networks: [edge]
+    volumes:
+      - ./infrastructure/cloud/Caddyfile:/etc/caddy/Caddyfile:ro
+      - gateway-data:/data
+      - gateway-config:/config
+  web:
+    restart: unless-stopped
+    networks: [edge, default]
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node.Dockerfile
+      target: web
+      args:
+        NEXT_PUBLIC_APP_URL: https://${FINORA_PREVIEW_HOST}
+        NEXT_PUBLIC_API_URL: http://api:4000/api/v1
+        NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_URL:?Set the cloud Supabase HTTPS URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Set the Supabase publishable key}
+  api:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: infrastructure/docker/node.Dockerfile
+      target: api
+    depends_on:
+      statement-worker:
+        condition: service_healthy
+    volumes:
+      - import-worker:/run/finora-import:ro
+    environment:
+      NODE_ENV: production
+      BIND_HOST: 0.0.0.0
+      CORS_ALLOWED_ORIGINS: https://${FINORA_PREVIEW_HOST}
+      AI_SERVICE_URL: http://ai:8000
+      FINORA_COMPANION_INTERNAL_KEY: ${FINORA_COMPANION_INTERNAL_KEY:?Set the private service signing key}
+      FINORA_COMPANION_PERSONAL: ${FINORA_COMPANION_PERSONAL:-0}
+      FINORA_IMPORT_WORKER_SOCKET: /run/finora-import/worker.sock
+      FINORA_IMPORT_STORAGE_KEY: ${FINORA_IMPORT_STORAGE_KEY:?Set the import encryption key}
+      FINORA_IMPORT_OCR: ${FINORA_IMPORT_OCR:-0}
+      DATABASE_URL: ${DATABASE_URL:?Set the restricted TLS runtime database URL}
+      SUPABASE_URL: ${SUPABASE_URL:?Set the cloud Supabase HTTPS URL}
+      SUPABASE_JWT_ISSUER: ${SUPABASE_JWT_ISSUER:?Set the cloud Supabase Auth issuer}
+      SUPABASE_JWT_AUDIENCE: authenticated
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Set the Supabase publishable key}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?Set the server-only Supabase service role key}
+  statement-worker:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: infrastructure/docker/statement-worker.Dockerfile
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 1
+    mem_limit: 512m
+    pids_limit: 16
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    volumes:
+      - import-worker:/run/finora-import
+    healthcheck:
+      test: ["CMD", "python", "-I", "socket_worker.py", "--check"]
+      interval: 5s
+      timeout: 2s
+      retries: 8
+
+  ai:
+    restart: unless-stopped
+    build: ./services/ai
+    environment:
+      AI_PROVIDER: mock
+      FINORA_COMPANION_CALLBACK_URL: http://api:4000
+      FINORA_COMPANION_INTERNAL_KEY: ${FINORA_COMPANION_INTERNAL_KEY:?Set the private service signing key}
+
+networks:
+  edge:
+
+volumes:
+  gateway-data:
+  gateway-config:
+  import-worker:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: uid=1000,gid=1000,mode=0700,size=1m

@@ -63,6 +63,7 @@ export async function callCompanion(
   deadline: number,
   signal?: AbortSignal,
 ): Promise<unknown> {
+  if (process.env.FINORA_RESTRICTED_PREVIEW === "1") return undefined;
   const secret = process.env.FINORA_COMPANION_INTERNAL_KEY ?? "";
   if (!/^[a-f0-9]{64}$/i.test(secret)) return undefined;
   try {

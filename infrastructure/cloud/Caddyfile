@@ -1,0 +1,9 @@
+{$FINORA_PREVIEW_HOST} {
+	basic_auth {
+		{$FINORA_PREVIEW_USER} {$FINORA_PREVIEW_PASSWORD_HASH}
+	}
+	reverse_proxy web:3000 {
+		header_up -Authorization
+		flush_interval -1
+	}
+}

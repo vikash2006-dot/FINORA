@@ -28,6 +28,17 @@ export default async function ModulePage({
   const { module } = await params;
   if (!Object.hasOwn(modules, module) || module === "overview") notFound();
   if (module === "imports") {
+    if (
+      process.env.VERCEL === "1" ||
+      process.env.FINORA_RESTRICTED_PREVIEW === "1"
+    )
+      return (
+        <section className="finance-panel">
+          <h1>Statement imports</h1>
+          <p>Statement imports are unavailable in this private preview.</p>
+        </section>
+      );
+
     const query = await searchParams;
     const number = Number(query.page ?? 1);
     return (

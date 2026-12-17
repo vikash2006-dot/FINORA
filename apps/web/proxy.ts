@@ -1,7 +1,39 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function proxy(request: NextRequest) {
+  const restrictedPreview =
+    process.env.VERCEL === "1" || process.env.FINORA_RESTRICTED_PREVIEW === "1";
+  if (restrictedPreview) {
+    const user = process.env.FINORA_PREVIEW_USER;
+    const password = process.env.FINORA_PREVIEW_PASSWORD;
+    const headers = { "Cache-Control": "private, no-store" };
+    if (!user || user.includes(":") || !password || password.length < 24) {
+      return new NextResponse("Preview configuration unavailable", {
+        status: 503,
+        headers,
+      });
+    }
+    const digest = (value: string) =>
+      createHash("sha256").update(value).digest();
+    const expected =
+      "Basic " + Buffer.from(`${user}:${password}`).toString("base64");
+    const actual = request.headers.get("authorization") ?? "";
+    if (
+      actual.length > 4096 ||
+      !timingSafeEqual(digest(actual), digest(expected))
+    ) {
+      return new NextResponse("Private FINORA preview", {
+        status: 401,
+        headers: {
+          ...headers,
+          "WWW-Authenticate": 'Basic realm="FINORA Preview", charset="UTF-8"',
+        },
+      });
+    }
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const production = process.env.NODE_ENV === "production";
   const origin = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
@@ -18,6 +50,7 @@ export async function proxy(request: NextRequest) {
     "form-action 'self'",
   ].join("; ");
   const forwarded = new Headers(request.headers);
+  if (restrictedPreview) forwarded.delete("authorization");
   forwarded.set("x-nonce", nonce);
   forwarded.set("Content-Security-Policy", policy);
   let response = NextResponse.next({ request: { headers: forwarded } });
@@ -73,7 +106,8 @@ export async function proxy(request: NextRequest) {
   );
   if (origin.startsWith("https://"))
     response.headers.set("Strict-Transport-Security", "max-age=31536000");
-  if (privatePath) response.headers.set("Cache-Control", "private, no-store");
+  if (privatePath || restrictedPreview)
+    response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 export const config = {
