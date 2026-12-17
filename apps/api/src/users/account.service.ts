@@ -5,6 +5,7 @@ import {
   ServiceUnavailableException,
 } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
+import { createHash } from "node:crypto";
 import { AuthProvider, Identity } from "../auth/auth";
 import { consentTypes } from "../common/validation";
 import { Database } from "../database/database";
@@ -27,6 +28,9 @@ const financeFields = {
   source: true,
 } as const;
 type ConsentType = (typeof consentTypes)[number];
+/** One-way marker of a deleted identity (the subject itself is not kept). */
+export const subjectHash = (subject: string) =>
+  createHash("sha256").update("finora-deleted-subject:" + subject).digest("hex");
 
 @Injectable()
 export class AccountService {
@@ -40,6 +44,13 @@ export class AccountService {
       where: { authProviderId: identity.subject },
     });
     if (existing) return existing;
+    // A request authenticated just before deletion must not re-create the
+    // account after its records were removed.
+    const deleted = await this.db.accountDeletionRequest.findUnique({
+      where: { subjectHash: subjectHash(identity.subject) },
+      select: { id: true },
+    });
+    if (deleted) throw new ForbiddenException();
     try {
       return await this.db.user.create({
         data: {
@@ -96,6 +107,10 @@ export class AccountService {
         { status: string }[]
       >`SELECT status FROM users WHERE id = ${owner}::uuid FOR UPDATE`;
       if (record?.status !== "active") throw new ConflictException();
+      // The interactive transaction expires after Prisma's 5 s default; stop
+      // any statement before then so PostgreSQL does not keep running work
+      // whose transaction has already been abandoned.
+      await tx.$executeRaw`SET LOCAL statement_timeout = 4500`;
       return work(tx, owner);
     });
   }
@@ -228,8 +243,8 @@ export class AccountService {
       if (!updated.count) return null;
       return tx.accountDeletionRequest.upsert({
         where: { userId: user.id },
-        create: { userId: user.id },
-        update: {},
+        create: { userId: user.id, subjectHash: subjectHash(identity.subject) },
+        update: { subjectHash: subjectHash(identity.subject) },
       });
     });
     if (request)

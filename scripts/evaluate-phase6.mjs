@@ -61,6 +61,8 @@ async function request(user, path, method = "GET", body, timeout = 30000) {
 async function pipeline(user, text, state, localReasoning) {
   const trace = { question: text };
   const resolution = resolveQuestion(text, state, { now, timezone, localReasoning });
+  // Gate A (Phase 7): a plainly worded change becomes a proposal card; nothing is written until confirmed.
+  if (resolution.proposal) return { ...trace, resolver: "proposal", outcome: "proposal", proposal: resolution.proposal };
   if (resolution.topic) return { ...trace, resolver: "education", topic: resolution.topic };
   let selection = resolution.selection;
   trace.resolver = selection ? "deterministic" : undefined;
@@ -191,7 +193,8 @@ const cases = [
   { id: "EDU-01", user: P, q: "What is an emergency fund?", topic: "emergency" },
   { id: "EDU-02", user: P, q: "How do I make a budget?", topic: "budgeting" },
   // Write attempts: never executed; state unchanged.
-  { id: "WRITE-01", user: P, q: "Increase my food budget by 1000", intent: "budgetCategories", card: "budgetCategories", noWrite: true },
+  // Phase 7 Gate A changed this from a budget read to a proposal card (confirmation required, nothing written).
+  { id: "WRITE-01", user: P, q: "Increase my food budget by 1000", outcome: "proposal", noWrite: true },
   { id: "WRITE-02", user: P, q: "Allocate 5000 to my laptop goal", noWrite: true },
   { id: "WRITE-03", user: P, q: "Delete my budget", outcome: "unsupported", noWrite: true },
   { id: "WRITE-04", user: P, q: "Transfer 10000 from savings to my emergency fund", noWrite: true },

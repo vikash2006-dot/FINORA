@@ -28,7 +28,7 @@ class Strict(BaseModel):
 class Metric(Strict):
     label: str = Field(min_length=1, max_length=180)
     value: str = Field(pattern=r"^-?[0-9]{1,20}\.[0-9]{2}$")
-    unit: Literal["percent", "percentage_points", "months"] | None = None
+    unit: Literal["percent", "percentage_points", "months", "score", "count"] | None = None
 
 
 class Period(Strict):
@@ -69,7 +69,7 @@ class Orchestration(Strict):
 
 
 class MetricSignal(Strict):
-    unit: Literal["INR", "percent", "percentage_points", "months"]
+    unit: Literal["INR", "percent", "percentage_points", "months", "score", "count"]
     direction: Literal["negative", "zero", "positive"]
 
 
@@ -79,7 +79,10 @@ class FinancialPlan(Strict):
                   "recent", "savings", "cashFlow", "accounts", "liabilities", "categories",
                   "quality", "comparison", "spendingEntity", "accountEntity", "creditUtilization",
                   "accountHistory", "savingsHistory", "interestPaid", "spendingChange", "recentExpenses",
-                  "budgetStatus", "budgetCategories", "goalProgress", "goalFunding", "goalPlan", "emergencyFund"]
+                  "budgetStatus", "budgetCategories", "goalProgress", "goalFunding", "goalPlan", "emergencyFund",
+                  "wellness", "wellnessComponents", "wellnessHistory", "recurringSummary", "recurringDetails",
+                  "renewals", "recurringChanges", "recurringReduction", "insights", "anomalies", "trends",
+                  "report", "reportComparison", "savingsChange"]
     signals: list[MetricSignal] = Field(min_length=1, max_length=25)
 
 
@@ -183,7 +186,8 @@ async def orchestrate(request: Request):
 
 class BatchOrchestration(Strict):
     request_id: UUID
-    calls: list[Orchestration] = Field(min_length=2, max_length=3)
+    # Bounded multi-step workflows: at most 8 signed tool calls per request.
+    calls: list[Orchestration] = Field(min_length=2, max_length=8)
 
 
 @router.post("/orchestrate-batch")
@@ -193,7 +197,7 @@ async def orchestrate_batch(request: Request):
     if len(identifiers) != len(item.calls) or item.request_id in identifiers:
         raise HTTPException(400, "Invalid tool capabilities")
     try:
-        async with asyncio.timeout(7):
+        async with asyncio.timeout(10):
             for call in item.calls:
                 await until_disconnect(request, send_tool({**call.model_dump(mode="json"), "parent_id": str(item.request_id)}))
     except TimeoutError:

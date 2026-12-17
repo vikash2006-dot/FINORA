@@ -40,7 +40,22 @@
     "phase6:evaluate": "node --env-file=.env scripts/evaluate-phase6.mjs",
     "phase6:verify-security": "node --env-file=.env scripts/verify-phase6-security.mjs",
     "phase6:benchmark": "node --env-file=.env scripts/benchmark-phase6.mjs",
-    "phase6:acceptance": "pnpm planning:verify && pnpm phase6:verify-security && pnpm phase6:evaluate && pnpm planning:verify-browser"
+    "phase6:acceptance": "pnpm planning:verify && pnpm phase6:verify-security && pnpm phase6:evaluate && pnpm planning:verify-browser",
+    "pulse:verify": "node --env-file=.env scripts/verify-phase7.mjs --suite=pulse",
+    "subscriptions:verify": "node --env-file=.env scripts/verify-phase7.mjs --suite=subscriptions",
+    "insights:verify": "node --env-file=.env scripts/verify-phase7.mjs --suite=insights",
+    "reports:verify": "node --env-file=.env scripts/verify-phase7.mjs --suite=reports",
+    "phase7:verify-lifecycle": "node --env-file=.env scripts/verify-deletion-races.mjs && node --env-file=.env scripts/verify-phase7-lifecycle.mjs",
+    "phase7:verify-companion": "node --env-file=.env scripts/verify-companion-phase7.mjs",
+    "phase7:evaluate-live": "node --env-file=.env scripts/evaluate-phase7-live.mjs --set=heldout3",
+    "phase7:verify-browser": "bash scripts/verify-intelligence-browser.sh",
+    "scenarios:verify": "node --env-file=.env scripts/verify-phase7.mjs --suite=scenarios",
+    "phase7:evaluate": "node --env-file=.env scripts/evaluate-phase7.mjs",
+    "phase7:evaluate-heldout-b": "node --env-file=.env scripts/evaluate-phase7.mjs --set=b",
+    "phase7:verify-security": "node --env-file=.env scripts/verify-phase7-security.mjs",
+    "proposals:verify": "node --env-file=.env scripts/verify-phase7.mjs --suite=proposals",
+    "phase7:benchmark": "node --env-file=.env scripts/benchmark-phase7.mjs",
+    "phase7:acceptance": "pnpm pulse:verify && pnpm subscriptions:verify && pnpm insights:verify && pnpm reports:verify && pnpm scenarios:verify && pnpm proposals:verify && pnpm phase7:verify-security && pnpm phase7:verify-lifecycle && pnpm phase7:evaluate && pnpm phase7:verify-browser"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

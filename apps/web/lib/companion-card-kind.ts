@@ -22,6 +22,10 @@ export type CardKind =
   | "budget"
   | "budgetCategories"
   | "goals"
+  | "pulse"
+  | "recurring"
+  | "insights"
+  | "report"
   | "metrics";
 
 const kinds: Record<string, CardKind> = {
@@ -47,6 +51,20 @@ const kinds: Record<string, CardKind> = {
   goalFunding: "goals",
   goalPlan: "goals",
   emergencyFund: "goals",
+  wellness: "pulse",
+  wellnessComponents: "pulse",
+  wellnessHistory: "pulse",
+  recurringSummary: "recurring",
+  recurringDetails: "recurring",
+  renewals: "recurring",
+  recurringChanges: "recurring",
+  recurringReduction: "recurring",
+  insights: "insights",
+  anomalies: "insights",
+  report: "report",
+  reportComparison: "report",
+  savingsChange: "report",
+  trends: "history",
 };
 
 export function cardKind(reply: Reply): CardKind {

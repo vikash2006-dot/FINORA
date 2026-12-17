@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-17",
+  "setup": "Built API started on port 4507 with the project .env and FINORA_COMPANION_PERSONAL unset (the shipped default). Disposable synthetic user granted every Companion consent, including local reasoning and local model.",
+  "results": {
+    "POST /companion/read": 403,
+    "POST /companion/interpret": 403
+  },
+  "defaults": {
+    ".env": "flag not set (personal processing off)",
+    ".env.example": "FINORA_COMPANION_PERSONAL=0",
+    "docker-compose.yml": "${FINORA_COMPANION_PERSONAL:-0}",
+    "code": "enabled only when the value is exactly \"1\" (apps/api/src/finance/companion.ts)"
+  },
+  "conclusion": "Personalized AI processing is disabled by default; consent alone does not enable it.",
+  "composeRuntime": {
+    "setup": "docker-compose api and ai recreated with the shipped defaults after the production verification run; container FINORA_COMPANION_PERSONAL=0",
+    "POST /companion/read": 403,
+    "POST /companion/interpret": 403
+  }
+}

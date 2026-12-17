@@ -225,6 +225,20 @@ INTENT_GUIDE = (
     "goalFunding: money still free or unallocated after setting money aside for goals or targets.\n"
     "goalPlan: how much to save or put aside each month to reach goals or targets, or when I will reach them.\n"
     "emergencyFund: emergency fund, rainy-day money, safety net or reserve; how many months I could live on it.\n"
+    "wellness: my FINORA Pulse, health score or overall financial health score (never a credit score).\n"
+    "wellnessComponents: which parts of my health score are strong or weak, the score breakdown.\n"
+    "wellnessHistory: how my health score changed over time.\n"
+    "recurringSummary: how much I pay for subscriptions or recurring bills each month or year.\n"
+    "recurringDetails: which subscriptions or recurring payments I have.\n"
+    "renewals: subscriptions or bills due or renewing soon.\n"
+    "recurringChanges: subscriptions or bills that became more expensive or changed price.\n"
+    "recurringReduction: how much I would save by cancelling or stopping my subscriptions.\n"
+    "insights: what FINORA noticed, important observations or alerts about my finances.\n"
+    "anomalies: unusual, unexpectedly large or out-of-pattern payments.\n"
+    "trends: how income and spending moved month by month.\n"
+    "report: my monthly financial report or summary of last month.\n"
+    "reportComparison: how last month compared with the month before.\n"
+    "savingsChange: why my savings went up or down, savings change explained by income and spending.\n"
 )
 
 
@@ -234,7 +248,10 @@ class FinancialInterpretation(BaseModel):
                     "merchants", "recent", "savings", "cashFlow", "accounts", "liabilities",
                     "categories", "quality", "comparison", "creditUtilization",
                     "budgetStatus", "budgetCategories", "goalProgress", "goalFunding", "goalPlan",
-                    "emergencyFund", "unsupported"]
+                    "emergencyFund", "wellness", "wellnessComponents", "wellnessHistory",
+                    "recurringSummary", "recurringDetails", "renewals", "recurringChanges",
+                    "recurringReduction", "insights", "anomalies", "trends", "report",
+                    "reportComparison", "savingsChange", "unsupported"]
     period: Literal["current", "previous", "three", "six", "year"]
 
 

@@ -7,6 +7,11 @@ import { day, decimal, minor, normal, ratio } from "./domain";
 import { GoalService } from "./goals";
 import { addMonths } from "./planning";
 import { FinanceService } from "./service";
+import {
+  IntelligenceCompanionTools,
+  intelligenceToolContracts,
+  isIntelligenceTool,
+} from "../intelligence/companion-intel";
 
 export const companionToolContracts = {
   summary: {
@@ -91,6 +96,8 @@ export const companionToolContracts = {
     purpose: "Emergency fund target, reserved amount, progress and months of essential expenses covered",
     maxMetrics: 5,
   },
+  // Phase 7: Pulse, recurring payments, insights and reports (read or simulate only).
+  ...intelligenceToolContracts,
 } as const;
 
 /** Tools that read budgets or goals instead of the ledger report alone. */
@@ -152,7 +159,7 @@ export const companionQuery = z
 type Metric = {
   label: string;
   value: string;
-  unit?: "percent" | "percentage_points" | "months";
+  unit?: "percent" | "percentage_points" | "months" | "score" | "count";
 };
 
 export type CompanionQuery = z.infer<typeof companionQuery>;
@@ -164,6 +171,7 @@ export class CompanionTools {
     private readonly finance: FinanceService,
     private readonly budgets: BudgetService,
     private readonly goals: GoalService,
+    private readonly intelligence: IntelligenceCompanionTools,
   ) {}
 
   /**
@@ -284,6 +292,8 @@ export class CompanionTools {
   ) {
     if (isPlanningTool(data.intent))
       return this.planning(tx, owner, data.intent, data.period);
+    if (isIntelligenceTool(data.intent))
+      return this.intelligence.read(tx, owner, data.intent);
     if (data.intent === "quality") {
       const imports = await tx.statementImport.groupBy({
         by: ["state"],
@@ -680,7 +690,7 @@ export type CompanionReport = Awaited<
 const metricContract = z.strictObject({
   label: z.string().min(1).max(180),
   value: z.string().regex(/^-?[0-9]{1,20}\.[0-9]{2}$/),
-  unit: z.enum(["percent", "percentage_points", "months"]).optional(),
+  unit: z.enum(["percent", "percentage_points", "months", "score", "count"]).optional(),
 });
 const ledgerContract = z.strictObject({
   title: z.string(),
@@ -698,7 +708,15 @@ const ledgerContract = z.strictObject({
     })
     .optional(),
   dataAvailability: z.enum(["recorded", "limited"]).optional(),
-  source: z.enum(["FINORA posted ledger", "FINORA budgets", "FINORA goals"]),
+  source: z.enum([
+    "FINORA posted ledger",
+    "FINORA budgets",
+    "FINORA goals",
+    "FINORA Pulse",
+    "FINORA recurring payments",
+    "FINORA insights",
+    "FINORA reports",
+  ]),
   limitation: z.string(),
 });
 const importContract = z.strictObject({

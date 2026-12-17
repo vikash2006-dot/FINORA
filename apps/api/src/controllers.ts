@@ -295,6 +295,37 @@ export class PrivacyController {
           orderBy: { createdAt: "asc" },
         }),
       },
+      intelligence: {
+        preferences: await tx.intelligencePreference.findUnique({
+          where: { userId },
+          omit: { userId: true, scanState: true },
+        }),
+        pulseAssessments: await tx.wellnessAssessment.findMany({
+          where: { userId },
+          omit: { userId: true },
+          include: { components: { omit: { userId: true } } },
+          orderBy: { createdAt: "asc" },
+        }),
+        recurringPayments: await tx.recurringPayment.findMany({
+          where: { userId },
+          omit: { userId: true },
+          include: {
+            occurrences: { omit: { userId: true } },
+            events: { omit: { userId: true }, orderBy: { createdAt: "asc" } },
+          },
+          orderBy: { createdAt: "asc" },
+        }),
+        insights: await tx.financialInsight.findMany({
+          where: { userId, state: { not: "expired" }, expiresAt: { gt: new Date() } },
+          omit: { userId: true },
+          orderBy: { createdAt: "asc" },
+        }),
+        reports: await tx.financialReport.findMany({
+          where: { userId, expiresAt: { gt: new Date() } },
+          omit: { userId: true },
+          orderBy: { createdAt: "asc" },
+        }),
+      },
       consentHistory: await tx.consent.findMany({
         where: { userId },
         orderBy: { sequence: "asc" },

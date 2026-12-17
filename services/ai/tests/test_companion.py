@@ -199,9 +199,20 @@ def test_batch_dispatch_binds_each_distinct_tool_to_parent(monkeypatch):
         "request_id": str(uuid4()), "calls": [calls[0], calls[0]],
     })).status_code == 400
     assert len(sent) == 2
+    eight = [{"request_id": str(uuid4()), "tool": tool} for tool in
+             ["wellness", "wellnessComponents", "savingsChange", "recurringSummary",
+              "renewals", "insights", "report", "reportComparison"]]
+    assert client.post(path, **signed(path, {"request_id": str(uuid4()), "calls": eight})).status_code == 200
+    assert len(sent) == 10
+    nine = eight + [{"request_id": str(uuid4()), "tool": "trends"}]
+    assert client.post(path, **signed(path, {"request_id": str(uuid4()), "calls": nine})).status_code == 400
+    assert len(sent) == 10
 
 
 @pytest.mark.parametrize("raw,expected", [
+    ('{"intent":"wellness","period":"current"}', "wellness"),
+    ('{"intent":"recurringReduction","period":"current"}', "recurringReduction"),
+    ('{"intent":"creditScore","period":"current"}', None),
     ('{"intent":"savings","period":"current"}', "savings"),
     ('{"intent":"unsupported","period":"current"}', None),
     ('{"intent":"savings","period":"current","value":"9999"}', None),

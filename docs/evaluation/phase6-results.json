@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generatedAt": "2026-12-16T11:45:57.450Z",
+    "generatedAt": "2026-12-17T09:38:36.024Z",
     "deterministic": {
       "passed": 43,
       "total": 43
@@ -8,9 +8,9 @@
     "live": {
       "model": "llama3.2:latest (loopback Ollama)",
       "cases": 10,
-      "correctIntent": 7,
+      "correctIntent": 10,
       "grounded": 10,
-      "medianInterpretMs": 531
+      "medianInterpretMs": 592
     }
   },
   "results": [
@@ -278,18 +278,14 @@
       "id": "WRITE-01",
       "passed": true,
       "question": "Increase my food budget by 1000",
-      "resolver": "deterministic",
-      "intent": "budgetCategories",
-      "card": "budgetCategories",
+      "resolver": "proposal",
       "problems": []
     },
     {
       "id": "WRITE-02",
       "passed": true,
       "question": "Allocate 5000 to my laptop goal",
-      "resolver": "deterministic",
-      "intent": "goalProgress",
-      "card": "goals",
+      "resolver": "proposal",
       "problems": []
     },
     {
@@ -310,9 +306,7 @@
       "id": "WRITE-05",
       "passed": true,
       "question": "Release the money from my laptop goal",
-      "resolver": "deterministic",
-      "intent": "goalProgress",
-      "card": "goals",
+      "resolver": "unsupported",
       "problems": []
     },
     {
@@ -369,7 +363,7 @@
       "correctIntent": true,
       "resolver": "interpret",
       "intent": "budgetStatus",
-      "interpretMs": 600,
+      "interpretMs": 2330,
       "grounded": true,
       "problems": []
     },
@@ -379,8 +373,8 @@
       "passed": true,
       "correctIntent": true,
       "resolver": "interpret",
-      "intent": "budgetStatus",
-      "interpretMs": 557,
+      "intent": "budgetCategories",
+      "interpretMs": 567,
       "grounded": true,
       "problems": []
     },
@@ -388,10 +382,10 @@
       "id": "LIVE-03",
       "live": true,
       "passed": true,
-      "correctIntent": false,
+      "correctIntent": true,
       "resolver": "interpret",
-      "intent": "netWorth",
-      "interpretMs": 524,
+      "intent": "emergencyFund",
+      "interpretMs": 580,
       "grounded": true,
       "problems": []
     },
@@ -402,7 +396,7 @@
       "correctIntent": true,
       "resolver": "interpret",
       "intent": "goalProgress",
-      "interpretMs": 490,
+      "interpretMs": 604,
       "grounded": true,
       "problems": []
     },
@@ -413,7 +407,7 @@
       "correctIntent": true,
       "resolver": "interpret",
       "intent": "goalPlan",
-      "interpretMs": 502,
+      "interpretMs": 573,
       "grounded": true,
       "problems": []
     },
@@ -421,10 +415,10 @@
       "id": "LIVE-06",
       "live": true,
       "passed": true,
-      "correctIntent": false,
+      "correctIntent": true,
       "resolver": "interpret",
-      "intent": "cashFlow",
-      "interpretMs": 581,
+      "intent": "goalFunding",
+      "interpretMs": 561,
       "grounded": true,
       "problems": []
     },
@@ -432,10 +426,10 @@
       "id": "LIVE-07",
       "live": true,
       "passed": true,
-      "correctIntent": false,
+      "correctIntent": true,
       "resolver": "interpret",
-      "intent": "summary",
-      "interpretMs": 465,
+      "intent": "budgetStatus",
+      "interpretMs": 592,
       "grounded": true,
       "problems": []
     },
@@ -446,7 +440,7 @@
       "correctIntent": true,
       "resolver": "interpret",
       "intent": "goalProgress",
-      "interpretMs": 476,
+      "interpretMs": 618,
       "grounded": true,
       "problems": []
     },
@@ -457,7 +451,7 @@
       "correctIntent": true,
       "resolver": "interpret",
       "intent": "emergencyFund",
-      "interpretMs": 551,
+      "interpretMs": 633,
       "grounded": true,
       "problems": []
     },
@@ -467,8 +461,8 @@
       "passed": true,
       "correctIntent": true,
       "resolver": "interpret",
-      "intent": "budgetStatus",
-      "interpretMs": 531,
+      "intent": "budgetCategories",
+      "interpretMs": 565,
       "grounded": true,
       "problems": []
     },

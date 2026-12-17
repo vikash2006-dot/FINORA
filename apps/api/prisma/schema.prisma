@@ -38,6 +38,11 @@ model User {
   companionRuns CompanionRun[]
   budgetPlans BudgetPlan[]
   goals Goal[]
+  intelligencePreference IntelligencePreference?
+  wellnessAssessments WellnessAssessment[]
+  recurringPayments RecurringPayment[]
+  financialInsights FinancialInsight[]
+  financialReports FinancialReport[]
 
   @@map("users")
 }
@@ -138,6 +143,7 @@ model AccountDeletionRequest {
   requestedAt DateTime @default(now()) @map("requested_at") @db.Timestamptz(3)
   completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
   failureReasonCode String? @map("failure_reason_code")
+  subjectHash String? @unique @map("subject_hash")
   @@map("account_deletion_requests")
 }
 
@@ -242,6 +248,7 @@ model FinancialJournal {
   counterpart LedgerAccount? @relation("Counterpart", fields: [userId, counterpartId, currency], references: [userId, id, currency], onDelete: NoAction)
   entries LedgerEntry[]
   goalAllocations GoalAllocationEvent[]
+  recurringOccurrences RecurringPaymentOccurrence[]
   @@unique([userId, id])
   @@unique([userId, id, currency])
   @@unique([userId, reversalOfId])
@@ -496,4 +503,178 @@ model GoalMilestone {
   achievedAt DateTime @default(now()) @map("achieved_at") @db.Timestamptz(3)
   @@id([goalId, threshold])
   @@map("goal_milestones")
+}
+
+model IntelligencePreference {
+  userId String @id @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pulseHistory Boolean @default(true) @map("pulse_history")
+  pulseInCompanion Boolean @default(true) @map("pulse_in_companion")
+  noDebtConfirmedAt DateTime? @map("no_debt_confirmed_at") @db.Timestamptz(3)
+  insightKinds String[] @default(["spending", "savings", "budget", "goal", "recurring", "wellness", "data_quality"]) @map("insight_kinds")
+  insightMinAmount Decimal @default(500) @map("insight_min_amount") @db.Decimal(16, 2)
+  insightMinPercent Int @default(25) @map("insight_min_percent")
+  insightRetentionDays Int @default(180) @map("insight_retention_days")
+  reportHistory Boolean @default(true) @map("report_history")
+  reportRetentionDays Int @default(365) @map("report_retention_days")
+  aiExplanations Boolean @default(false) @map("ai_explanations")
+  weeklyReports Boolean @default(false) @map("weekly_reports")
+  monthlyReports Boolean @default(false) @map("monthly_reports")
+  nextWeeklyAt DateTime? @map("next_weekly_at") @db.Timestamptz(3)
+  nextMonthlyAt DateTime? @map("next_monthly_at") @db.Timestamptz(3)
+  scanState Json @default("{}") @map("scan_state")
+  revision Int @default(1)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  @@map("intelligence_preferences")
+}
+
+model WellnessAssessment {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  periodFrom DateTime @map("period_from") @db.Date
+  periodTo DateTime @map("period_to") @db.Date
+  methodology String
+  status String
+  score Decimal? @db.Decimal(12, 8)
+  coverage Int
+  financialRevision String @map("financial_revision")
+  outdatedAt DateTime? @map("outdated_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  components WellnessComponent[]
+  @@unique([userId, id])
+  @@unique([userId, periodTo, methodology, financialRevision])
+  @@index([userId, createdAt])
+  @@map("wellness_assessments")
+}
+
+model WellnessComponent {
+  userId String @map("user_id") @db.Uuid
+  assessmentId String @map("assessment_id") @db.Uuid
+  assessment WellnessAssessment @relation(fields: [userId, assessmentId], references: [userId, id], onDelete: Cascade)
+  component String
+  score Decimal? @db.Decimal(12, 8)
+  weight Int
+  status String
+  metrics Json @default("[]")
+  method String
+  limitations String @default("")
+  @@id([assessmentId, component])
+  @@map("wellness_components")
+}
+
+model RecurringPayment {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  merchantKey String @map("merchant_key")
+  displayName String @map("display_name")
+  classification String
+  flow String @default("expense")
+  source String
+  status String
+  interval String
+  intervalDays Int? @map("interval_days")
+  amount Decimal @db.Decimal(16, 2)
+  amountKind String @default("fixed") @map("amount_kind")
+  currency String @default("INR")
+  categoryId String? @map("category_id") @db.Uuid
+  monthEnd Boolean @default(false) @map("month_end")
+  lastObserved DateTime? @map("last_observed") @db.Date
+  nextEstimate DateTime? @map("next_estimate") @db.Date
+  scheduleSource String @default("detected") @map("schedule_source")
+  occurrenceCount Int @default(0) @map("occurrence_count")
+  confidence Int?
+  confidenceDetail Json @default("{}") @map("confidence_detail")
+  methodology String
+  evidenceSignature String? @map("evidence_signature")
+  confirmedAt DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  revision Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  occurrences RecurringPaymentOccurrence[]
+  events RecurringPaymentEvent[]
+  @@unique([userId, id])
+  @@index([userId, status])
+  @@map("recurring_payments")
+}
+
+model RecurringPaymentOccurrence {
+  userId String @map("user_id") @db.Uuid
+  recurringId String @map("recurring_id") @db.Uuid
+  recurring RecurringPayment @relation(fields: [userId, recurringId], references: [userId, id], onDelete: Cascade)
+  journalId String @map("journal_id") @db.Uuid
+  journal FinancialJournal @relation(fields: [userId, journalId], references: [userId, id], onDelete: Cascade)
+  amount Decimal @db.Decimal(16, 2)
+  observedOn DateTime @map("observed_on") @db.Date
+  source String @default("detected")
+  @@id([recurringId, journalId])
+  @@unique([userId, journalId])
+  @@map("recurring_payment_occurrences")
+}
+
+model RecurringPaymentEvent {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  recurringId String @map("recurring_id") @db.Uuid
+  recurring RecurringPayment @relation(fields: [userId, recurringId], references: [userId, id], onDelete: Cascade)
+  kind String
+  previous Json?
+  next Json?
+  revision Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@index([userId, recurringId, createdAt])
+  @@map("recurring_payment_events")
+}
+
+model FinancialInsight {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind String
+  rule String
+  ruleVersion Int @map("rule_version")
+  periodFrom DateTime @map("period_from") @db.Date
+  periodTo DateTime @map("period_to") @db.Date
+  priority String
+  title String
+  body String
+  evidence Json
+  action Json?
+  financialRevision String @map("financial_revision")
+  dedupeKey String @map("dedupe_key")
+  state String @default("unread")
+  readAt DateTime? @map("read_at") @db.Timestamptz(3)
+  dismissedAt DateTime? @map("dismissed_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  @@unique([userId, id])
+  @@unique([userId, dedupeKey])
+  @@index([userId, state, createdAt])
+  @@map("financial_insights")
+}
+
+model FinancialReport {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind String
+  periodFrom DateTime @map("period_from") @db.Date
+  periodTo DateTime @map("period_to") @db.Date
+  partial Boolean @default(false)
+  financialRevision String @map("financial_revision")
+  schemaVersion Int @default(1) @map("schema_version")
+  status String @default("ready")
+  source String
+  sections Json
+  methodology Json
+  coverage Json
+  explanation Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  @@unique([userId, id])
+  @@unique([userId, kind, periodFrom, periodTo, financialRevision])
+  @@index([userId, createdAt])
+  @@map("financial_reports")
 }

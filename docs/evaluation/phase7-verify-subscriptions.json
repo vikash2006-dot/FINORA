@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-17T10:04:44.996Z",
+  "suite": "subscriptions",
+  "today": "2026-12-17",
+  "passed": 8,
+  "total": 8,
+  "results": [
+    {
+      "suite": "subscriptions",
+      "name": "detection is bounded and idempotent",
+      "passed": true,
+      "ms": 39
+    },
+    {
+      "suite": "subscriptions",
+      "name": "G: 31 Jan, 28 Feb, 31 Mar ₹499 → next 30 Apr, ₹5,988 a year",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "suite": "subscriptions",
+      "name": "annual, quarterly, transfer classification and voided payment exclusion",
+      "passed": true,
+      "ms": 6
+    },
+    {
+      "suite": "subscriptions",
+      "name": "H: confirmed normalization ₹1,298 a month, ₹15,576 a year",
+      "passed": true,
+      "ms": 35
+    },
+    {
+      "suite": "subscriptions",
+      "name": "I: ₹299 → ₹349 is +₹50, 16.72%, ₹600 a year",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "suite": "subscriptions",
+      "name": "N: reduction simulation ₹898 a month, ₹10,776 a year, nothing changed",
+      "passed": true,
+      "ms": 10
+    },
+    {
+      "suite": "subscriptions",
+      "name": "dismissed candidate stays dismissed after a forced rescan; stale revision rejected",
+      "passed": true,
+      "ms": 36
+    },
+    {
+      "suite": "subscriptions",
+      "name": "owner isolation",
+      "passed": true,
+      "ms": 193
+    }
+  ]
+}

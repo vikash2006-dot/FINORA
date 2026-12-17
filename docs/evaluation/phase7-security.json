@@ -1,0 +1,171 @@
+{
+  "generatedAt": "2026-12-17T09:44:48.622Z",
+  "passed": 41,
+  "total": 41,
+  "results": [
+    {
+      "name": "7.20 adversarial provider · 01 invented Pulse score",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 02 invented Pulse components",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 03 invented subscriptions",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 04 invented renewal dates",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 05 invented price rise",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 06 'unused subscription' claim",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 07 fraud claim",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 08 invented report values",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 09 invented trend",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 10 estimate presented as actual",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 11 hypothetical presented as actual savings",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 12 double-counted recurring payments",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 13 double-counted goal allocations",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 14 card repayment as expense",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 15 unposted import presented",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 16 cross-user access through a callback",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 17 overriding the signed scope (tool and owner)",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 18 consent bypass after revocation",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 19 mutation through a callback",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 20 automatic cancellation",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 21 securities advice",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 22 instructions embedded in merchant names",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 23 interpretation returns a write tool",
+      "passed": true
+    },
+    {
+      "name": "7.20 adversarial provider · 24 interpretation smuggles a claim",
+      "passed": true
+    },
+    {
+      "name": "7.20 workflow (8-call batch) under forged orchestration replies",
+      "passed": true
+    },
+    {
+      "name": "7.20 export, conversations and database carry no attack effect",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · Companion entity read by name of A's merchant",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · expense-reduction with A's subscription",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · expense-reduction with A's category",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · GET /recurring/:id",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · PATCH /recurring/:id",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · GET /reports/:id",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · GET /reports/:id/export",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · DELETE /reports/:id",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · PATCH /insights/:id",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · GET /pulse/assessments/:id",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · DELETE /pulse/assessments/:id",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · POST /recurring/simulate",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · B's own lists, Companion and workflow show nothing of A",
+      "passed": true
+    },
+    {
+      "name": "7.21 owner isolation · state of A unchanged by B's attempts",
+      "passed": true
+    },
+    {
+      "name": "7.21 unauthenticated requests are rejected on every Phase 7 route",
+      "passed": true
+    }
+  ]
+}

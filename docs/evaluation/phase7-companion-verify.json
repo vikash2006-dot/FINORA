@@ -1,0 +1,59 @@
+{
+  "generatedAt": "2026-12-16T20:00:16.848Z",
+  "passed": 11,
+  "total": 11,
+  "timings": {
+    "workflow": [
+      85,
+      86,
+      198
+    ],
+    "cancellationAckMs": 1.8
+  },
+  "results": [
+    {
+      "name": "all 14 Phase 7 tools return grounded signed replies with exact decimals",
+      "passed": true
+    },
+    {
+      "name": "recurring summary and reduction figures are exact",
+      "passed": true
+    },
+    {
+      "name": "report tool matches the deterministic report",
+      "passed": true
+    },
+    {
+      "name": "Pulse tool states it is not a credit score",
+      "passed": true
+    },
+    {
+      "name": "workflow: subscription question",
+      "passed": true
+    },
+    {
+      "name": "workflow: Hinglish savings question",
+      "passed": true
+    },
+    {
+      "name": "workflow: report generator (8 tools)",
+      "passed": true
+    },
+    {
+      "name": "credit score questions are refused and nine-tool requests rejected",
+      "passed": true
+    },
+    {
+      "name": "workflow is read-only: ledger, recurring and goal state unchanged",
+      "passed": true
+    },
+    {
+      "name": "cancellation is acknowledged quickly and leaves no completed run",
+      "passed": true
+    },
+    {
+      "name": "owner isolation and consent denial",
+      "passed": true
+    }
+  ]
+}

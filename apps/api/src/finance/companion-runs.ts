@@ -12,6 +12,7 @@ import {
   Res,
   UnauthorizedException,
 } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import { ApiExcludeController } from "@nestjs/swagger";
 import { Prisma } from "@prisma/client";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
@@ -177,7 +178,7 @@ export class CompanionRuns implements OnModuleInit, OnModuleDestroy {
       await callCompanion(
         "orchestrate-batch",
         { request_id: batch.parentId, calls },
-        8_000,
+        calls.length > 3 ? 12_000 : 8_000,
         signal,
       );
     } else {
@@ -213,7 +214,7 @@ export class CompanionRuns implements OnModuleInit, OnModuleDestroy {
       ).records;
       return { tool, report, evidence };
     });
-    if (Buffer.byteLength(JSON.stringify(result)) > 32_768)
+    if (Buffer.byteLength(JSON.stringify(result)) > (queries.length > 3 ? 98_304 : 32_768))
       throw new ConflictException(
         "Financial tool output exceeded the request limit",
       );
@@ -458,6 +459,12 @@ export class CompanionRuns implements OnModuleInit, OnModuleDestroy {
 export class CompanionInternalController {
   constructor(private readonly runs: CompanionRuns) {}
 
+  // Every user's tool callbacks arrive from the one AI-service address, so the
+  // per-address user limit (120 a minute) would throttle the Companion for all
+  // users at once. Each callback is HMAC-signed and redeems a single-use run
+  // that a throttled user request created (at most 8 per workflow), so this
+  // route gets its own bounded limit instead.
+  @Throttle({ default: { limit: 3000, ttl: 60_000 } })
   @Post("tool")
   async tool(
     @Req() request: Request & { rawBody?: Buffer },

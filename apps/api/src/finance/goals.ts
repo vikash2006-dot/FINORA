@@ -22,6 +22,9 @@ import {
   savingsProjection,
 } from "./planning";
 import { FinanceService, type Tx } from "./service";
+import { normalized, type Interval } from "../intelligence/math";
+
+const max0 = (value: bigint) => (value > 0n ? value : 0n);
 
 const goalCategory = z.enum([
   "emergency",
@@ -92,6 +95,11 @@ export const reduction = z.strictObject({
   percent: z.string().regex(/^\d{1,3}(\.\d{1,2})?$/),
   lookbackMonths: z.number().int().min(3).max(12).default(6),
   goalId: id.optional(),
+  // Recurring payments the person would also stop (hypothetically).
+  stopRecurringIds: z.array(id).max(20).optional(),
+  // How a stopped payment inside a reduced category is treated. "ask" returns
+  // both defined options instead of a total, so nothing is counted twice.
+  overlap: z.enum(["ask", "within_cut", "excluding_cut"]).default("ask"),
 });
 export const capacity = z.strictObject({
   capacity: amount,
@@ -583,6 +591,8 @@ export class GoalService {
   }
 
   async reduction(tx: Tx, owner: string, data: z.output<typeof reduction>) {
+    // Validate ownership of any stopped payments before anything else is read.
+    const stopped = await this.stoppedRecurring(tx, owner, data.stopRecurringIds ?? []);
     const medians = await this.categoryMedians(tx, owner, [...new Set(data.categoryIds)], data.lookbackMonths);
     if (!medians.sufficient)
       return {
@@ -594,10 +604,46 @@ export class GoalService {
     const [whole, fraction = ""] = data.percent.split(".");
     const percent = BigInt(whole) * 100n + BigInt((fraction + "00").slice(0, 2));
     if (percent > 10000n) throw new BadRequestException("A reduction cannot exceed 100%.");
-    const result = expenseReduction(
+    let result = expenseReduction(
       medians.categories.map((item) => ({ key: item.categoryId, monthly: item.median ?? 0n })),
       percent,
     );
+    // Stopped recurring payments: each counted once, never on top of a category
+    // cut that already contains it.
+    const reduced = new Set(data.categoryIds);
+    const overlapping = stopped.filter((item) => item.categoryId && reduced.has(item.categoryId));
+    const separate = stopped.filter((item) => !overlapping.includes(item));
+    const sum = (items: typeof stopped) => items.reduce((total, item) => total + item.monthly, 0n);
+    const recurring = {
+      stopped: stopped.map((item) => ({ id: item.id, name: item.name, categoryId: item.categoryId, monthly: decimal(item.monthly), insideReducedCategory: overlapping.includes(item) })),
+      overlapping: overlapping.length > 0,
+    };
+    // Option A: the stopped payment is part of the percentage cut.
+    const withinCut = result.monthly + sum(separate);
+    // Option B: the percentage applies to the category without the stopped payment, which is then stopped in full.
+    const excludingBase = expenseReduction(
+      medians.categories.map((item) => ({ key: item.categoryId, monthly: max0((item.median ?? 0n) - sum(overlapping.filter((entry) => entry.categoryId === item.categoryId))) })),
+      percent,
+    );
+    const excludingCut = excludingBase.monthly + sum(stopped);
+    const options = recurring.overlapping
+      ? [
+          { overlap: "within_cut", monthlySaving: decimal(withinCut), annualSaving: decimal(withinCut * 12n), description: "The stopped payment counts toward the percentage cut of its category." },
+          { overlap: "excluding_cut", monthlySaving: decimal(excludingCut), annualSaving: decimal(excludingCut * 12n), description: "The percentage applies to the rest of the category; the stopped payment is saved in full." },
+        ]
+      : [];
+    if (recurring.overlapping && data.overlap === "ask")
+      return {
+        hypothetical: true,
+        status: "needs_clarification",
+        basis: medians.basis,
+        question: `${overlapping.map((item) => item.name).join(", ")} ${overlapping.length === 1 ? "is" : "are"} already part of the category you are reducing. Should stopping ${overlapping.length === 1 ? "it" : "them"} count toward the ${data.percent}% cut, or be saved in addition to a cut on the rest of the category?`,
+        recurring,
+        options,
+        note: "Nothing is counted twice. Choose an option to see the total.",
+      };
+    const monthlyTotal = !stopped.length ? result.monthly : data.overlap === "excluding_cut" ? excludingCut : withinCut;
+    result = { ...result, monthly: monthlyTotal, annual: monthlyTotal * 12n };
     let goalImpact = null;
     if (data.goalId) {
       const goal = await this.goal(tx, owner, data.goalId);
@@ -623,12 +669,30 @@ export class GoalService {
       monthlySaving: decimal(result.monthly),
       annualSaving: decimal(result.annual),
       goalImpact,
+      ...(stopped.length ? { recurring, overlapPolicy: recurring.overlapping ? data.overlap : null, options } : {}),
       assumptions: [
         "Uses the median of recent complete months; future spending may differ.",
         "Each category is counted once.",
+        ...(stopped.length ? ["Stopped recurring payments use their normalized monthly equivalent and are counted once. FINORA does not cancel anything."] : []),
         "Assumes the saving is reserved for the goal every month. Nothing is changed.",
       ],
     };
+  }
+
+  /** Owner's own active expense recurring payments, as normalized monthly paise (read-only). */
+  private async stoppedRecurring(tx: Tx, owner: string, ids: string[]) {
+    if (!ids.length) return [];
+    const unique = [...new Set(ids)];
+    const records = await tx.recurringPayment.findMany({ where: { userId: owner, id: { in: unique } } });
+    if (records.length !== unique.length) throw new BadRequestException("Use your own recurring payments.");
+    const inactive = records.find((record) => record.flow !== "expense" || !["confirmed", "paused", "detected", "needs_review"].includes(record.status));
+    if (inactive) throw new BadRequestException(`${inactive.displayName} is not an active recurring expense.`);
+    return records.map((record) => {
+      const value = normalized(toMinor(record.amount), record.interval as Interval, record.intervalDays);
+      // Round the exact monthly equivalent to whole paise, half up.
+      const monthly = (value.monthly.n * 2n + value.monthly.d) / (value.monthly.d * 2n);
+      return { id: record.id, name: record.displayName, categoryId: record.categoryId, monthly };
+    });
   }
 
   async capacity(tx: Tx, owner: string, data: z.output<typeof capacity>) {

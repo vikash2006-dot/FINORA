@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-17T10:04:45.955Z",
+  "suite": "insights",
+  "today": "2026-12-17",
+  "passed": 5,
+  "total": 5,
+  "results": [
+    {
+      "suite": "insights",
+      "name": "J: Shopping ₹5,000 → ₹6,600 is +₹1,600 (32.00%)",
+      "passed": true,
+      "ms": 54
+    },
+    {
+      "suite": "insights",
+      "name": "J: deduplicated across repeated generation",
+      "passed": true,
+      "ms": 45
+    },
+    {
+      "suite": "insights",
+      "name": "K: zero baseline reports ₹1,500 without a percentage",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "suite": "insights",
+      "name": "L: savings −₹5,000 and −12.50 percentage points",
+      "passed": true,
+      "ms": 0
+    },
+    {
+      "suite": "insights",
+      "name": "dismissed insight stays dismissed; owner isolation",
+      "passed": true,
+      "ms": 241
+    }
+  ]
+}

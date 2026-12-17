@@ -20,7 +20,21 @@ import { FinanceAnalytics } from "./finance/analytics";
 import { BudgetService } from "./finance/budgets";
 import { GoalService } from "./finance/goals";
 import { BudgetController, GoalController } from "./finance/planning-controller";
+import { CompanionProposalController } from "./finance/companion-proposals";
 import { ImportController } from "./imports/controller";
+import { IntelligenceStore } from "./intelligence/common";
+import { PulseService } from "./intelligence/pulse";
+import { RecurringService } from "./intelligence/recurring";
+import { InsightService } from "./intelligence/insights";
+import { IntelligenceCompanionTools } from "./intelligence/companion-intel";
+import { IntelligenceScheduler, ReportService } from "./intelligence/reports";
+import {
+  InsightController,
+  IntelligencePreferencesController,
+  PulseController,
+  RecurringController,
+  ReportController,
+} from "./intelligence/controller";
 import { Imports } from "./imports/service";
 import { Database } from "./database/database";
 import { AccountService } from "./users/account.service";
@@ -44,8 +58,14 @@ import { correlation, HttpErrors } from "./common/http";
     FinanceController,
     BudgetController,
     GoalController,
+    PulseController,
+    RecurringController,
+    InsightController,
+    ReportController,
+    IntelligencePreferencesController,
     CompanionController,
     CompanionInternalController,
+    CompanionProposalController,
     ImportController,
     UsersController,
     ProfileController,
@@ -60,6 +80,13 @@ import { correlation, HttpErrors } from "./common/http";
     FinanceAnalytics,
     BudgetService,
     GoalService,
+    IntelligenceStore,
+    PulseService,
+    RecurringService,
+    InsightService,
+    ReportService,
+    IntelligenceScheduler,
+    IntelligenceCompanionTools,
     CompanionHistory,
     CompanionTools,
     CompanionRuns,

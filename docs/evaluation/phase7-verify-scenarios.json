@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-12-17T10:04:48.039Z",
+  "suite": "scenarios",
+  "today": "2026-12-17",
+  "passed": 6,
+  "total": 6,
+  "results": [
+    {
+      "suite": "scenarios",
+      "name": "O: a 20% shopping cut alone is ₹1,000; laptop 11 → 10 contributions at ₹6,000",
+      "passed": true,
+      "ms": 8
+    },
+    {
+      "suite": "scenarios",
+      "name": "O: stopping the ₹500 subscription inside Shopping asks instead of counting it twice",
+      "passed": true,
+      "ms": 8
+    },
+    {
+      "suite": "scenarios",
+      "name": "O: each defined non-overlapping option totals once",
+      "passed": true,
+      "ms": 15
+    },
+    {
+      "suite": "scenarios",
+      "name": "O: a stopped payment outside the reduced category adds in full",
+      "passed": true,
+      "ms": 16
+    },
+    {
+      "suite": "scenarios",
+      "name": "O: simulations change nothing (ledger, goals, budgets, subscriptions)",
+      "passed": true,
+      "ms": 26
+    },
+    {
+      "suite": "scenarios",
+      "name": "O: another owner's subscription cannot be used",
+      "passed": true,
+      "ms": 237
+    }
+  ]
+}

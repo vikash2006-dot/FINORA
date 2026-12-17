@@ -5,6 +5,7 @@ import { browserReply } from "@/lib/companion-reply";
 
 const interpretationInput = z.strictObject({
   question: z.string().max(220),
+  previousIntent: z.string().regex(/^[a-zA-Z]{2,32}$/).optional(),
   runId: z.uuid(),
   requestKey: z.uuid().optional(),
   conversationId: z.uuid().optional(),
@@ -100,7 +101,9 @@ export async function POST(request: Request) {
           if (!signal.aborted) send({ type: "result", education });
           return;
         }
-        let interpretation: { intent: string; period: string } | undefined;
+        let interpretation:
+          | { intent: string; period: string; selection?: unknown }
+          | undefined;
         if (
           query &&
           typeof query === "object" &&
@@ -114,22 +117,32 @@ export async function POST(request: Request) {
             });
             return;
           }
-          const { question, ...ids } = parsed.data;
+          const { question, previousIntent, ...ids } = parsed.data;
           send({ type: "progress", stage: "interpreting" });
           const suggested = await api<{
             choice: { intent: string; period: string } | null;
-          }>("/companion/interpret", "POST", { question }, undefined, signal);
+            selection?: {
+              raw: string | null;
+              corrected: string | null;
+              status: string;
+              domain: string | null;
+              language: string;
+              reason?: string;
+            };
+          }>("/companion/interpret", "POST", { question, ...(previousIntent ? { previousIntent } : {}) }, undefined, signal);
           if (signal.aborted) return;
           if (!suggested.choice) {
             send({
               type: "error",
               message:
-                "Try asking about your income, spending, savings or account balances.",
+                suggested.selection?.reason ??
+                "Try asking about your income, spending, savings, budgets, goals, subscriptions or health score.",
+              selection: suggested.selection,
             });
             return;
           }
-          interpretation = suggested.choice;
-          query = { ...ids, ...interpretation };
+          interpretation = { ...suggested.choice, selection: suggested.selection };
+          query = { ...ids, ...suggested.choice };
         }
         let readPath = "/companion/read";
         if (

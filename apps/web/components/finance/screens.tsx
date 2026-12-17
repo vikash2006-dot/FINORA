@@ -578,6 +578,7 @@ export async function LiveOverview({
         </>
       )}
       {!analytics && <PlanningSummary />}
+      {!analytics && <IntelligenceSummary />}
       {!analytics && state.financial && (
         <Panel title="Onboarding estimates">
           <p className="muted">
@@ -676,6 +677,74 @@ async function PlanningSummary() {
         <Link href="/dashboard/goals">
           {goals?.goals.length ? "Open goals" : "Create a goal"}
         </Link>
+      </Panel>
+    </div>
+  );
+}
+
+/** Health Score, insight and renewal summary for the Overview, from the Phase 7 APIs. */
+async function IntelligenceSummary() {
+  const [pulse, insights, recurring] = await Promise.all([
+    api<{ displayScore: string | null; band: string | null; status: string; coverage: number }>("/pulse").catch(() => null),
+    api<{ items: { id: string; title: string; priority: string }[]; counts: Record<string, number> }>("/insights?state=unread").catch(() => null),
+    api<{ renewals: { id: string; displayName: string; date: string; amount: string }[]; summary: { subscriptions: { count: number; monthly: string }; candidates: number } }>("/recurring").catch(() => null),
+  ]);
+  return (
+    <div className="finance-grid intel-overview">
+      <Panel title="Health Score">
+        {pulse ? (
+          <div className="intel-overview-score">
+            <p>
+              <strong className="worth-value">{pulse.displayScore ?? "—"}</strong>
+            </p>
+            <div>
+              <p>{pulse.band ?? "Not enough information for a composite score yet."}</p>
+              <p className="muted small">
+                {pulse.status === "provisional" ? "Provisional · " : ""}
+                {pulse.coverage}% measured · not a credit score
+              </p>
+            </div>
+          </div>
+        ) : (
+          <p className="empty">Health Score is unavailable right now.</p>
+        )}
+        <Link href="/dashboard/health-score">Open Health Score</Link>
+      </Panel>
+      <Panel title="Insights">
+        {insights?.items.length ? (
+          <ul className="demo-list">
+            {insights.items.slice(0, 3).map((item) => (
+              <li key={item.id}>{item.title}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="empty">No unread insights.</p>
+        )}
+        <Link href="/dashboard/insights">
+          {insights?.items.length ? `Review ${insights.items.length} unread` : "Open insights"}
+        </Link>
+      </Panel>
+      <Panel title="Upcoming payments">
+        {recurring?.renewals.length ? (
+          <PrivateRegion>
+            <ul className="demo-list">
+              {recurring.renewals.slice(0, 3).map((item) => (
+                <li key={item.id}>
+                  {item.displayName} · {item.date}
+                  <strong>
+                    <PrivateValue>{inr(item.amount)}</PrivateValue>
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          </PrivateRegion>
+        ) : (
+          <p className="empty">No confirmed payments due in the next 30 days.</p>
+        )}
+        {recurring && recurring.summary.candidates > 0 && (
+          <p className="muted small">{recurring.summary.candidates} possible recurring payment(s) to review.</p>
+        )}
+        <Link href="/dashboard/insights?tab=recurring">Open recurring payments</Link>
       </Panel>
     </div>
   );

@@ -1,0 +1,143 @@
+
+Running 26 tests using 3 workers
+
+[1/26] tests/intelligence-workflows.spec.ts:90:1 › C · insufficient Pulse: no composite, the missing information is explained
+[2/26] tests/intelligence-workflows.spec.ts:128:1 › D · wellness simulation is hypothetical and changes nothing
+[3/26] tests/intelligence-workflows.spec.ts:106:1 › B · provisional Pulse: exact score, 85% of the weight, missing goal component not counted as zero
+[4/26] tests/intelligence-workflows.spec.ts:145:1 › Extra · Pulse snapshots are idempotent, compared and deleted only after confirmation
+[5/26] tests/intelligence-workflows.spec.ts:174:1 › Extra · Pulse settings save with the reviewed revision; a stale form is rejected
+[6/26] tests/intelligence-workflows.spec.ts:194:1 › I · insights show evidence; read and dismiss persist; regeneration does not duplicate
+  1) tests/intelligence-workflows.spec.ts:174:1 › Extra · Pulse settings save with the reviewed revision; a stale form is rejected 
+
+    Error: locator.screenshot: Element is not attached to the DOM
+    Call log:
+      - taking element screenshot
+      - waiting for fonts to load...
+      - fonts loaded
+      - attempting scroll into view action
+        - waiting for element to be stable
+        - element is not stable
+      - retrying scroll into view action
+        - waiting for element to be stable
+
+
+      188 |     await expect(settings.getByText("Settings saved.")).toBeVisible();
+      189 |     expect((await user.get("/intelligence/preferences")).pulseInCompanion).toBe(false);
+    > 190 |     await settings.screenshot({ path: `${shots}/06-pulse-settings.png` });
+          |                    ^
+      191 |   });
+      192 | });
+      193 |
+        at /Users/vikas/Desktop/FINORA/apps/web/tests/intelligence-workflows.spec.ts:190:20
+        at withUser (/Users/vikas/Desktop/FINORA/apps/web/tests/intelligence-workflows.spec.ts:32:5)
+        at /Users/vikas/Desktop/FINORA/apps/web/tests/intelligence-workflows.spec.ts:175:3
+
+    Error Context: test-results/intelligence-workflows-Ext-693ff-on-a-stale-form-is-rejected/error-context.md
+
+
+[7/26] tests/intelligence-workflows.spec.ts:243:1 › F · candidate confirmation needs review; a stale revision is rejected
+[8/26] tests/intelligence-workflows.spec.ts:223:1 › G · renewal estimates carry uncertainty labels; totals and price change match the ledger
+  2) tests/intelligence-workflows.spec.ts:194:1 › I · insights show evidence; read and dismiss persist; regeneration does not duplicate 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.intel-insight').filter({ hasText: 'Netflix costs more' })
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('.intel-insight').filter({ hasText: 'Netflix costs more' }) with timeout 5000ms
+      - waiting for locator('.intel-insight').filter({ hasText: 'Netflix costs more' })
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      217 |     expect(again.filter(([title]: string[]) => title === "Savings rate decreased")).toEqual([["Savings rate decreased", "dismissed"]]);
+      218 |     await page.reload();
+    > 219 |     await expect(page.locator(".intel-insight", { hasText: "Netflix costs more" })).toHaveCount(1);
+          |                                                                                     ^
+      220 |   });
+      221 | });
+      222 |
+        at /Users/vikas/Desktop/FINORA/apps/web/tests/intelligence-workflows.spec.ts:219:85
+        at withUser (/Users/vikas/Desktop/FINORA/apps/web/tests/intelligence-workflows.spec.ts:32:5)
+        at /Users/vikas/Desktop/FINORA/apps/web/tests/intelligence-workflows.spec.ts:195:3
+
+    Error Context: test-results/intelligence-workflows-I-·-f3ce9-neration-does-not-duplicate/error-context.md
+
+
+[9/26] tests/intelligence-workflows.spec.ts:263:1 › H · subscription simulation estimates savings and cancels nothing
+[10/26] tests/intelligence-workflows.spec.ts:279:1 › Extra · 'I cancelled it' records the person's own action only
+[11/26] tests/intelligence-workflows.spec.ts:294:1 › P · print-friendly report; export respects privacy mode
+[12/26] tests/intelligence-workflows.spec.ts:342:1 › L · schedule enable and disable; reports created and deleted with confirmation
+[13/26] tests/intelligence-workflows.spec.ts:364:1 › Extra · Overview summarises Pulse, insights and upcoming payments
+[14/26] tests/intelligence-workflows.spec.ts:378:1 › O · privacy mode masks Health Score figures, insight details and recurring amounts
+[15/26] tests/intelligence-workflows.spec.ts:396:1 › Extra · Companion Pulse and recurring cards are not money
+[16/26] tests/intelligence-workflows.spec.ts:427:1 › O · responsive layouts and mobile navigation at 320–1920 px
+[17/26] tests/intelligence-workflows.spec.ts:450:1 › O · dark theme, keyboard focus and accessibility (axe-core) on every new screen
+[18/26] tests/intelligence-workflows.spec.ts:493:1 › A · complete Pulse: every component measured, exact composite, 100% of the weight
+tests/intelligence-workflows.spec.ts:450:1 › O · dark theme, keyboard focus and accessibility (axe-core) on every new screen
+axe light /dashboard/health-score: []
+
+axe light /dashboard/insights: []
+
+axe light /dashboard/insights?tab=recurring: []
+
+[19/26] tests/intelligence-workflows.spec.ts:517:1 › E · recurring detection shows the supporting transactions
+axe light /dashboard/insights?tab=reports: []
+
+axe dark /dashboard/health-score: []
+
+axe dark /dashboard/insights: []
+
+axe dark /dashboard/insights?tab=recurring: []
+
+axe dark /dashboard/insights?tab=reports: []
+
+console errors: []
+
+[20/26] tests/intelligence-workflows.spec.ts:531:1 › F · candidate management: correct the type, dismiss, decisions persist after reload
+  3) tests/intelligence-workflows.spec.ts:427:1 › O · responsive layouts and mobile navigation at 320–1920 px 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('navigation').filter({ has: getByRole('link', { name: 'Insights', exact: true }) }).first().getByRole('link', { name: 'Insights', exact: true })
+
+
+      440 |     // On a phone the new screens are reachable from the mobile navigation.
+      441 |     const mobileNav = page.getByRole("navigation").filter({ has: page.getByRole("link", { name: "Insights", exact: true }) }).first();
+    > 442 |     await mobileNav.getByRole("link", { name: "Insights", exact: true }).click();
+          |                                                                          ^
+      443 |     await expect(page).toHaveURL(/\/dashboard\/insights/);
+      444 |     await page.setViewportSize({ width: 320, height: 720 });
+      445 |     await open(page, "/dashboard/insights?tab=recurring");
+        at /Users/vikas/Desktop/FINORA/apps/web/tests/intelligence-workflows.spec.ts:442:74
+        at withUser (/Users/vikas/Desktop/FINORA/apps/web/tests/intelligence-workflows.spec.ts:32:5)
+        at /Users/vikas/Desktop/FINORA/apps/web/tests/intelligence-workflows.spec.ts:428:3
+
+    Error Context: test-results/intelligence-workflows-O-·-ed331-e-navigation-at-320–1920-px/error-context.md
+
+
+[21/26] tests/intelligence-workflows.spec.ts:558:1 › J · weekly and monthly reports with history
+[22/26] tests/intelligence-workflows.spec.ts:576:1 › K · report comparison shows rupee, percent and percentage-point changes; partial periods are flagged
+[23/26] tests/intelligence-workflows.spec.ts:597:1 › M · Companion multi-domain what-if asks before double counting; Spend less shows both totals
+[24/26] tests/intelligence-workflows.spec.ts:631:1 › N · contextual follow-ups: spending → recurring → goal
+[25/26] tests/intelligence-workflows.spec.ts:649:1 › Extra · Gate A: a Companion proposal is reviewed, edited and confirmed; nothing changes before that
+[26/26] tests/intelligence-workflows.spec.ts:672:1 › Q · export, then account deletion removes every record from the database
+  3 failed
+    tests/intelligence-workflows.spec.ts:174:1 › Extra · Pulse settings save with the reviewed revision; a stale form is rejected 
+    tests/intelligence-workflows.spec.ts:194:1 › I · insights show evidence; read and dismiss persist; regeneration does not duplicate 
+    tests/intelligence-workflows.spec.ts:427:1 › O · responsive layouts and mobile navigation at 320–1920 px 
+  23 passed (10.1m)
+
+=== Rerun of the 3 tests fixed after the full run above ===
+
+Running 3 tests using 3 workers
+
+[1/3] tests/intelligence-workflows.spec.ts:429:1 › O · responsive layouts and mobile navigation at 320–1920 px
+[2/3] tests/intelligence-workflows.spec.ts:195:1 › I · insights show evidence; read and dismiss persist; regeneration does not duplicate
+[3/3] tests/intelligence-workflows.spec.ts:174:1 › Extra · Pulse settings save with the reviewed revision; a stale form is rejected
+  3 passed (1.1m)

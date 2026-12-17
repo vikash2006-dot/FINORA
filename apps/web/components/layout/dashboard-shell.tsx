@@ -47,8 +47,6 @@ const groups = [
 const future = new Set([
   "investments",
   "simulator",
-  "health-score",
-  "insights",
   "learn",
 ]);
 const quickActions = [

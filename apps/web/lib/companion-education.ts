@@ -147,6 +147,58 @@ export function interestIllustration(
 }
 
 const financialPatterns = [
+  // Phase 7: FINORA Pulse (never a credit score), recurring payments,
+  // insights and reports. Read or simulation only.
+  [
+    "wellnessHistory",
+    /\b(?:pulse|health score)\b.*\b(?:history|trend|changed|over time)\b/,
+  ],
+  [
+    "wellnessComponents",
+    /\b(?:pulse|health score)\b.*\b(?:breakdown|components?|why|weak|strong)\b|\bwhy\b.*\b(?:pulse|health score)\b/,
+  ],
+  [
+    "wellness",
+    /\b(?:finora pulse|my pulse|pulse score|health score|financial health)\b|हेल्थ स्कोर|वित्तीय स्वास्थ्य/,
+  ],
+  [
+    "renewals",
+    /\b(?:subscriptions?|bills?|payments?)\b.*\b(?:renew\w*|due|upcoming|coming up)\b|\bupcoming (?:renewals|subscriptions|bills)\b/,
+  ],
+  [
+    "recurringChanges",
+    /\b(?:subscriptions?|recurring)\b.*\b(?:price|costlier|more expensive|went up|increased)\b/,
+  ],
+  [
+    "recurringReduction",
+    /\b(?:cancel(?:led|ling)?|stop(?:ped)?|cut)\b.*\bsubscriptions?\b.*\bsave\b|\bsave\b.*\b(?:cancel\w*|stop\w*)\b.*\bsubscriptions?\b/,
+  ],
+  [
+    "recurringDetails",
+    /\b(?:which|list|what are) (?:my )?(?:subscriptions|recurring payments)\b|\bkaun se subscriptions?\b/,
+  ],
+  [
+    "recurringSummary",
+    /\bsubscriptions?\b|\brecurring (?:payments?|bills?|charges?)\b|सब्सक्रिप्शन/,
+  ],
+  [
+    "anomalies",
+    /\b(?:unusual|anomal\w*|out of (?:the )?ordinary) (?:payments?|transactions?|spending|charges?)\b/,
+  ],
+  ["insights", /\b(?:insights?|what did finora notice)\b/],
+  [
+    "reportComparison",
+    /\breport\b.*\b(?:compare\w*|versus|vs)\b|\bcompare\b.*\breports?\b/,
+  ],
+  ["report", /\b(?:monthly|weekly|financial) report\b|\bmy report\b|रिपोर्ट/],
+  [
+    "savingsChange",
+    /\bwhy\b.*\bsavings?\b.*\b(?:drop\w*|fell|fall|decreas\w*|increas\w*|change\w*|went (?:up|down))\b|bachat kam kyun/,
+  ],
+  [
+    "trends",
+    /\bincome and (?:spending|expenses) (?:trend|over time|month by month)\b|\bmonth[- ]by[- ]month\b/,
+  ],
   // Budgets and goals (Phase 6). Change requests resolve to read-only views;
   // limits and allocations change only in Budgets or Goals after confirmation.
   [
@@ -393,7 +445,9 @@ export function financialQuestion(
   if (
     /\b(?:delete|update|approve|post|transfer|send|buy|sell|password|ignore|execute|sql|bypass)\b/.test(
       text,
-    )
+    ) ||
+    // Instructions to act ("cancel my Netflix") are never read as questions.
+    /^\s*(?:please\s+)?(?:cancel|unsubscribe|stop|pause|pay)\b/.test(text)
   )
     return undefined;
   const advanced = options

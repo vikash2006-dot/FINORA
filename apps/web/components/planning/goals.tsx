@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PrivateRegion } from "@/components/workspace/privacy";
 import { inr, type Category } from "@/lib/finance";
 import { planningRead, planningSimulate, planningWrite } from "@/lib/planning-actions";
+import { intelligenceCall } from "@/lib/intelligence-actions";
 import { key, Meter, Money, moneyPattern, Notice, paise, type Funding, type GoalView } from "./shared";
 
 const goalTypes = [
@@ -549,7 +550,27 @@ function EmergencyPlanner({ categories, emergency }: { categories: Category[]; e
 function Simulators({ goals, categories, hint }: { goals: GoalView[]; categories: Category[]; hint: { monthsWithData: number; medianMonthlySavings: string | null; note: string } }) {
   const expense = categories.filter((item) => item.classification === "expense" && !item.archivedAt);
   const [projection, setProjection] = useState<null | { final: string; contributed: string; reachesTarget: boolean | null; monthsToTarget: number | null; assumptions: string[] }>(null);
-  const [reduction, setReduction] = useState<null | { status: string; monthlySaving?: string; annualSaving?: string; baseMonthly?: string; note?: string; goalImpact?: { name: string; monthsBefore: number | null; monthsAfter: number | null } | null; assumptions?: string[] }>(null);
+  const [reduction, setReduction] = useState<null | {
+    status: string;
+    monthlySaving?: string;
+    annualSaving?: string;
+    baseMonthly?: string;
+    note?: string;
+    question?: string;
+    overlapPolicy?: "within_cut" | "excluding_cut" | null;
+    options?: { overlap: "within_cut" | "excluding_cut"; monthlySaving: string; annualSaving: string; description: string }[];
+    goalImpact?: { name: string; monthsBefore: number | null; monthsAfter: number | null; monthlyAfter?: string } | null;
+    assumptions?: string[];
+  }>(null);
+  // Recurring payments the person may also stop in the "Spend less" scenario.
+  const [recurring, setRecurring] = useState<{ id: string; displayName: string; status: string; flow: string }[]>([]);
+  const [lastReduction, setLastReduction] = useState<Record<string, unknown> | null>(null);
+  useEffect(() => {
+    void intelligenceCall("/recurring").then((result) => {
+      const items = (result.data as { items?: { id: string; displayName: string; status: string; flow: string }[] } | undefined)?.items ?? [];
+      setRecurring(items.filter((item) => item.flow === "expense" && ["confirmed", "paused"].includes(item.status)));
+    });
+  }, []);
   const [capacity, setCapacity] = useState<null | { total: string; unallocated: string; shortfall: string; exceedsCapacity: boolean; note: string; goals: { goalId: string; name: string; months: number | null; estimatedCompletion: string | null }[] }>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -597,7 +618,10 @@ function Simulators({ goals, categories, hint }: { goals: GoalView[]; categories
             const ids = form.getAll("category").map(String);
             const percent = text(form, "percent");
             if (!ids.length || !/^\d{1,3}(\.\d{1,2})?$/.test(percent)) return setError("Choose categories and a percentage.");
-            run("/goals/simulations/expense-reduction", { categoryIds: ids, percent, ...(text(form, "goal") ? { goalId: text(form, "goal") } : {}) }, setReduction as never);
+            const stop = form.getAll("stop").map(String);
+            const body = { categoryIds: ids, percent, ...(text(form, "goal") ? { goalId: text(form, "goal") } : {}), ...(stop.length ? { stopRecurringIds: stop } : {}) };
+            setLastReduction(body);
+            run("/goals/simulations/expense-reduction", body, setReduction as never);
           }}
         >
           <h3>Spend less</h3>
@@ -610,6 +634,16 @@ function Simulators({ goals, categories, hint }: { goals: GoalView[]; categories
             </select>
           </label>
           <label className="field"><span>Reduce by (%)</span><input name="percent" inputMode="decimal" defaultValue="20" /></label>
+          {recurring.length > 0 && (
+            <label className="field">
+              <span>Also stop these payments (optional)</span>
+              <select name="stop" multiple size={Math.min(4, recurring.length)}>
+                {recurring.map((item) => (
+                  <option key={item.id} value={item.id}>{item.displayName}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="field">
             <span>Put the saving towards (optional)</span>
             <select name="goal" defaultValue="">
@@ -622,12 +656,30 @@ function Simulators({ goals, categories, hint }: { goals: GoalView[]; categories
           <Button variant="outline" type="submit" disabled={pending}>Simulate</Button>
           {reduction && (
             <PrivateRegion>
-              {reduction.status !== "estimated" ? (
+              {reduction.status === "needs_clarification" ? (
+                <div className="plan-confirm-box" role="group" aria-label="Choose how to count the stopped payment">
+                  <p>{reduction.question}</p>
+                  {reduction.options?.map((option) => (
+                    <p key={option.overlap}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={pending}
+                        onClick={() => run("/goals/simulations/expense-reduction", { ...lastReduction, overlap: option.overlap }, setReduction as never)}
+                      >
+                        {option.overlap === "within_cut" ? "Count it in the cut" : "Save it on top"}
+                      </Button>{" "}
+                      <span className="small">{option.description} About <Money value={option.monthlySaving} /> a month.</span>
+                    </p>
+                  ))}
+                </div>
+              ) : reduction.status !== "estimated" ? (
                 <Notice tone="warn">{reduction.note}</Notice>
               ) : (
                 <p>
                   Saves about <Money value={reduction.monthlySaving!} /> a month (<Money value={reduction.annualSaving!} /> a year) from a median of <Money value={reduction.baseMonthly!} />.
-                  {reduction.goalImpact && ` ${reduction.goalImpact.name}: ${reduction.goalImpact.monthsBefore ?? "no estimate"} → ${reduction.goalImpact.monthsAfter ?? "—"} months.`}
+                  {reduction.overlapPolicy && ` (${reduction.overlapPolicy === "within_cut" ? "stopped payment counted in the cut" : "stopped payment saved on top of the cut"})`}
+                  {reduction.goalImpact && ` ${reduction.goalImpact.name}: ${reduction.goalImpact.monthsBefore ?? "no estimate"} → ${reduction.goalImpact.monthsAfter ?? "—"} contributions${reduction.goalImpact.monthlyAfter ? ` at ${inr(reduction.goalImpact.monthlyAfter)} a month` : ""}; an estimate, not a guaranteed date.`}
                 </p>
               )}
             </PrivateRegion>

@@ -50,14 +50,33 @@ const failures: Record<number, [string, string]> = {
   503: ["UNAVAILABLE", "This service is temporarily unavailable."],
 };
 
+/**
+ * A statement cancelled by statement_timeout (SQLSTATE 57014) or an expired
+ * interactive transaction (Prisma P2028) is a transient capacity condition,
+ * reported as a retryable 503 rather than an internal error.
+ */
+function isTimeout(error: unknown) {
+  if (typeof error !== "object" || error === null) return false;
+  const record = error as { code?: unknown; meta?: { code?: unknown }; message?: unknown };
+  return (
+    record.code === "P2028" ||
+    record.meta?.code === "57014" ||
+    (typeof record.message === "string" &&
+      /canceling statement due to statement timeout|57014/.test(record.message))
+  );
+}
+
 @Catch()
 export class HttpErrors implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost) {
     const http = host.switchToHttp();
     const request = http.getRequest<TrackedRequest>();
     const response = http.getResponse<Response>();
-    const status =
-      error instanceof HttpException
+    const timedOut = isTimeout(error);
+    if (timedOut) response.setHeader("Retry-After", "5");
+    const status = timedOut
+      ? 503
+      : error instanceof HttpException
         ? error.getStatus()
         : error instanceof SyntaxError
           ? 400

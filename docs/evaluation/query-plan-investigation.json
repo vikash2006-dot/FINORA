@@ -1,0 +1,92 @@
+{
+  "count": 10000,
+  "generatedAt": "2026-12-16T12:14:50.826Z",
+  "runs": [
+    {
+      "label": "original, statistics as left by the bulk insert",
+      "ms": 12239.8,
+      "timedOut": false,
+      "shape": [
+        "Aggregate est=1 actual=78x1",
+        "  Sort est=1 actual=8889x1",
+        "    Nested Loop est=1 actual=8889x1",
+        "      Nested Loop est=1 actual=8889x1",
+        "        Nested Loop est=1 actual=20000x1",
+        "          Index Scan ledger_entries_user_id_ledger_account_id_idx est=1 actual=20000x1",
+        "          Index Scan journal_transactions_user_id_replacement_of_id_key est=1 actual=5000x20000",
+        "        Index Scan ledger_accounts_user_id_id_currency_key est=1 actual=12x20000",
+        "      Index Scan transaction_categories_user_id_classification_normalized_na_key est=1 actual=26x8889"
+      ]
+    },
+    {
+      "label": "robust, statistics as left by the bulk insert",
+      "ms": 22.7,
+      "timedOut": false,
+      "shape": [
+        "Aggregate est=1 actual=78x1",
+        "  Aggregate est=1 actual=104x1",
+        "    Sort est=1 actual=20000x1",
+        "      Nested Loop est=1 actual=20000x1",
+        "        Index Scan journal_transactions_user_id_replacement_of_id_key est=1 actual=10000x1",
+        "        Index Scan ledger_entries_user_id_journal_id_idx est=1 actual=2x10000",
+        "  Incremental Sort est=2 actual=78x1",
+        "    Nested Loop est=1 actual=78x1",
+        "      Nested Loop est=1 actual=78x1",
+        "        CTE Scan est=1 actual=104x1",
+        "        Index Scan ledger_accounts_user_id_id_currency_key est=1 actual=10x104",
+        "      Index Scan transaction_categories_user_id_classification_normalized_na_key est=1 actual=26x78"
+      ]
+    },
+    {
+      "label": "original, after ANALYZE",
+      "ms": 37.5,
+      "timedOut": false,
+      "shape": [
+        "Aggregate est=27 actual=78x1",
+        "  Sort est=27 actual=8889x1",
+        "    Nested Loop est=27 actual=8889x1",
+        "      Nested Loop est=27 actual=8889x1",
+        "        Nested Loop est=31 actual=8889x1",
+        "          Index Scan ledger_accounts_user_id_id_currency_key est=1 actual=16x1",
+        "          Index Scan ledger_entries_user_id_ledger_account_id_idx est=127 actual=556x16",
+        "        Index Scan journal_transactions_pkey est=1 actual=1x8889",
+        "      Materialize est=1 actual=26x8889",
+        "        Index Scan transaction_categories_user_id_classification_normalized_na_key est=1 actual=26x1"
+      ]
+    },
+    {
+      "label": "robust, after ANALYZE",
+      "ms": 22.4,
+      "timedOut": false,
+      "shape": [
+        "Aggregate est=1 actual=78x1",
+        "  Aggregate est=390 actual=104x1",
+        "    Sort est=9807 actual=20000x1",
+        "      Nested Loop est=9807 actual=20000x1",
+        "        Seq Scan est=9807 actual=10000x1",
+        "        Index Scan ledger_entries_user_id_journal_id_idx est=1 actual=2x10000",
+        "  Sort est=1 actual=78x1",
+        "    Nested Loop est=1 actual=78x1",
+        "      Hash Join est=1 actual=78x1",
+        "        CTE Scan est=390 actual=104x1",
+        "        Hash est=1 actual=16x1",
+        "          Index Scan ledger_accounts_user_id_id_currency_key est=1 actual=16x1",
+        "      Index Scan transaction_categories_user_id_classification_normalized_na_key est=1 actual=26x78"
+      ]
+    }
+  ],
+  "statsBefore": [
+    "journal_transactions=1314/12:14:50",
+    "ledger_entries=2638/12:14:50"
+  ],
+  "statsAfterInsert": [
+    "journal_transactions=11314/12:14:50",
+    "ledger_entries=22638/12:14:50"
+  ],
+  "resultsIdentical": true,
+  "resultSignature": "78|63328.00",
+  "statsAfterAnalyze": [
+    "journal_transactions=11314/12:14:50",
+    "ledger_entries=22638/12:14:50"
+  ]
+}

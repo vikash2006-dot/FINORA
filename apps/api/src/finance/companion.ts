@@ -1,5 +1,6 @@
 import {
   Body,
+  ConflictException,
   Controller,
   Delete,
   Param,
@@ -17,8 +18,16 @@ import { AuthGuard, CurrentIdentity, type Identity } from "../auth/auth";
 import { parse } from "../common/validation";
 import { AccountService } from "../users/account.service";
 import { normal } from "./domain";
-import { companionQuery } from "./companion-tools";
+import { companionQuery, type CompanionQuery } from "./companion-tools";
 import { CompanionRuns, companionBatch } from "./companion-runs";
+import {
+  companionWorkflow,
+  correctSelection,
+  MAX_WORKFLOW_TOOLS,
+  periodOf,
+  planWorkflow,
+} from "./companion-reasoning";
+import { IntelligenceStore } from "../intelligence/common";
 import { financialEvidence } from "./companion-evidence";
 import { CompanionHistory } from "./companion-history";
 import {
@@ -36,6 +45,7 @@ export class CompanionController {
     private readonly accounts: AccountService,
     private readonly runs: CompanionRuns,
     private readonly history: CompanionHistory,
+    private readonly store: IntelligenceStore,
   ) {}
 
   @Get("status")
@@ -189,8 +199,10 @@ export class CompanionController {
     @Body() body: unknown,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const { question } = parse(
+    const { question, previousIntent } = parse(
       z.strictObject({
+        // The previous answer's tool, only to keep a follow-up in its domain.
+        previousIntent: z.string().regex(/^[a-zA-Z]{2,32}$/).optional(),
         question: z
           .string()
           .trim()
@@ -245,7 +257,22 @@ export class CompanionController {
       );
       if (controller.signal.aborted || (await eligible()) !== consent)
         throw new ForbiddenException();
-      return { choice: choice ?? null };
+      // The model's suggestion is accepted only when compatible with the
+      // question's financial domain; raw and corrected are reported apart.
+      const selection = correctSelection(
+        question,
+        (choice?.intent as CompanionQuery["intent"] | undefined) ?? null,
+        previousIntent ?? null,
+      );
+      return {
+        choice: selection.corrected
+          ? {
+              intent: selection.corrected,
+              period: choice?.period ?? periodOf(question),
+            }
+          : null,
+        selection,
+      };
     } finally {
       response.off("close", abort);
     }
@@ -362,6 +389,80 @@ export class CompanionController {
       );
       if (controller.signal.aborted) throw new ForbiddenException();
       throw error;
+    } finally {
+      response.off("close", abort);
+    }
+  }
+
+  /**
+   * Specialized analyst workflow: a fixed allowlist of up to 8 signed read or
+   * simulation tools, chosen from the question's financial domain (or named
+   * directly). Every figure comes from a bound tool result; the evidence graph
+   * links only identifiers those results returned. A financial change between
+   * the first and last read is detected and the workflow re-read once.
+   */
+  @Post("workflow")
+  async workflow(
+    @CurrentIdentity() identity: Identity,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const input = parse(companionWorkflow, body);
+    const plan = planWorkflow(input);
+    if ("error" in plan) return { supported: false, message: plan.error };
+    const queries = plan.tools.slice(0, MAX_WORKFLOW_TOOLS).map((intent) => parse(companionQuery, { intent, period: input.period }));
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    response.once("close", abort);
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]);
+    const marker = () => this.accounts.withExistingAccount(identity, (tx, owner) => this.store.revision(tx, owner));
+    const started = Date.now();
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const before = await marker();
+        const batch = await this.runs.beginBatch(identity, queries);
+        let steps;
+        try {
+          if (response.destroyed) abort();
+          steps = await this.runs.executeBatch(batch, queries, signal);
+          await this.accounts.withExistingAccount(identity, async (tx, owner) => {
+            if (owner !== batch.owner || signal.aborted) throw new ForbiddenException();
+            for (const [index, grant] of batch.grants.entries()) await this.runs.finish(tx, owner, grant.id, queries[index]);
+          });
+        } catch (error) {
+          await Promise.allSettled(batch.grants.map((grant) => this.runs.fail(grant.owner, grant.id)));
+          if (signal.aborted) throw new ForbiddenException();
+          throw error;
+        }
+        const after = await marker();
+        if (before !== after && attempt === 0) continue;
+        const evidenceIds = new Set(steps.flatMap((step) => step.evidence.map((record) => record.id)));
+        return {
+          supported: true,
+          workflow: plan.name,
+          analyst: plan.analyst,
+          language: plan.language,
+          classified: plan.classified,
+          toolCalls: steps.length,
+          maxToolCalls: MAX_WORKFLOW_TOOLS,
+          consistent: before === after,
+          elapsedMs: Date.now() - started,
+          steps: steps.map((step) => ({ tool: step.tool, report: step.report, evidence: step.evidence })),
+          graph: {
+            nodes: [
+              { id: `workflow:${plan.name}`, type: "workflow" },
+              ...steps.map((step, index) => ({ id: `step:${index}:${step.tool}`, type: "tool" })),
+              ...[...evidenceIds].map((id) => ({ id, type: "evidence" })),
+            ],
+            edges: steps.flatMap((step, index) => [
+              { from: `workflow:${plan.name}`, to: `step:${index}:${step.tool}`, type: "ran" },
+              ...step.evidence.map((record) => ({ from: `step:${index}:${step.tool}`, to: record.id, type: "returned" })),
+            ]),
+          },
+          notice: "Read-only analysis from your FINORA records. Nothing was changed, moved or cancelled.",
+        };
+      }
+      throw new ConflictException("Your records changed while FINORA was reading them. Try again.");
     } finally {
       response.off("close", abort);
     }

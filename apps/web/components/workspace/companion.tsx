@@ -23,12 +23,15 @@ import {
 import { FinanceChart } from "@/components/finance/charts";
 import { FinancialCard, suggestedQuestions } from "./companion-cards";
 import { nextContext, resolveQuestion } from "@/lib/companion-resolve";
+import type { ProposalRequest } from "@/lib/companion-domain";
+import { ProposalCard } from "./companion-proposal";
 
 type Exchange = {
   question: string;
   topic?: Topic;
   report?: FinancialReply;
   error?: string;
+  proposal?: ProposalRequest;
   walkthrough?: boolean;
   regenerateTurnId?: string;
   provider?: "gemini" | "ollama";
@@ -207,6 +210,14 @@ export function CompanionPreview({
     setQuestion("");
     const append = (exchange: Exchange) =>
       setMessages((previous) => [...previous.slice(-11), exchange]);
+    if (!regenerating && resolution.proposal) {
+      append({ question: text, proposal: resolution.proposal });
+      return;
+    }
+    if (!regenerating && resolution.declined) {
+      append({ question: text, error: resolution.declined });
+      return;
+    }
     if (personalized && (selection || canInterpret || regenerating)) {
       const version = ++requestVersion.current;
       setPending(true);
@@ -220,7 +231,7 @@ export function CompanionPreview({
           {
             ...(regenerating
               ? { regenerateTurnId }
-              : (selection ?? { question: text })),
+              : (selection ?? { question: text, ...(context.current?.intent ? { previousIntent: context.current.intent } : {}) })),
             runId: active.id,
             ...(access?.history
               ? {
@@ -596,6 +607,8 @@ export function CompanionPreview({
                           </Link>
                         </p>
                       </>
+                    ) : message.proposal ? (
+                      <ProposalCard request={message.proposal} />
                     ) : (
                       <p>
                         {message.error ??

@@ -1,0 +1,130 @@
+OK http://localhost:3000
+OK http://localhost:4000/api/v1/health
+OK http://localhost:4000/api/v1/health/ready
+OK http://localhost:8000/ready
+[WARN] Unsupported engine: wanted: {"node":">=22 <25"} (current: {"node":"v26.15.0","pnpm":"11.25.0"})
+$ node --env-file=.env scripts/verify-statement-import.mjs
+Provider education opt-in, allowlisted payload and revocation passed.
+Companion exact merchant and account resolution and unavailable credit data passed.
+Companion comparison verified rupee deltas, percentages and percentage points separately.
+Companion history replay, owner isolation, export, and revocation verified.
+{"sample":"Companion deterministic net worth HTTP read","elapsedMs":31}
+Reference passed: 7 rows, ₹42,500 bank, ₹3,000 cash, ₹45,500 net worth, ₹40,000 income, ₹4,500 expenses, ₹35,500 savings, 88.75% savings rate, and zero ledger imbalance.
+Cross-owner access, rollback, concurrent idempotency, duplicate re-import, PDF overlap, manual mapping, export, source purge, and reversal passed.
+Companion partial-import reference passed. Financial reads reflected committed rows only.
+{"sample":"50-row batch","previewMs":422,"postingAndRevalidationMs":801}
+Phase 4.1 linking, transfer and repayment matching, preview and interrupted multi-batch recovery passed.
+The bounded financial batch returned individually authorized net worth and savings evidence.
+Companion read-only output matched the twelve original reference values.
+Companion reads preserved all original journal and ledger entry contents.
+{
+  "expected": {
+    "bank": "168000.00",
+    "cash": "10000.00",
+    "card": "0.00",
+    "loan": "96000.00",
+    "assets": "178000.00",
+    "liabilities": "96000.00",
+    "netWorth": "82000.00",
+    "income": "40000.00",
+    "expenses": "8000.00",
+    "savings": "32000.00",
+    "savingsRate": "80.00",
+    "cashMovement": "128000.00"
+  },
+  "observed": {
+    "bank": "168000.00",
+    "cash": "10000.00",
+    "card": "0.00",
+    "loan": "96000.00",
+    "assets": "178000.00",
+    "liabilities": "96000.00",
+    "netWorth": "82000.00",
+    "income": "40000.00",
+    "expenses": "8000.00",
+    "savings": "32000.00",
+    "savingsRate": "80.00",
+    "cashMovement": "128000.00"
+  },
+  "reconciliation": {
+    "journals": 9,
+    "entries": 19,
+    "debitPaise": "21700000",
+    "creditPaise": "21700000",
+    "differencePaise": "0"
+  }
+}
+Verified account-name and merchant/category clarification with authorized synthetic entities.
+Conversation creation, rename, pagination, regeneration, branching, expiry and export verified.
+Synthetic account deleted.
+.                                        | [WARN] Unsupported engine: wanted: {"node":">=22 <25"} (current: {"node":"v26.15.0","pnpm":"11.25.0"})
+$ playwright test --workers=2
+
+Running 63 tests using 2 workers
+
+  -   1 tests/companion-workflows.spec.ts:105:1 › A · financial conversation with exact net worth and savings cards
+  -   2 tests/companion-workflows.spec.ts:154:1 › B · contextual conversation compares periods and finds the contributor
+  -   3 tests/companion-workflows.spec.ts:197:1 › C · merchant and account resolution with ambiguity clarification
+  -   4 tests/companion-workflows.spec.ts:228:1 › D · saved conversation create, reload, reopen, rename, branch, regenerate, delete
+  -   5 tests/companion-workflows.spec.ts:287:1 › E · temporary mode keeps context without saving a conversation
+  -   6 tests/companion-workflows.spec.ts:316:1 › F · an expired saved conversation cannot be reopened
+  -   7 tests/companion-workflows.spec.ts:343:1 › G · streaming reports validated progress and completes
+  -   8 tests/companion-workflows.spec.ts:386:1 › H · Stop cancels without late content or late saved response, then retry succeeds
+  -   9 tests/companion-workflows.spec.ts:440:1 › I · provider failure falls back to the deterministic ledger response
+  -  10 tests/companion-workflows.spec.ts:474:1 › J · financial cards, spending breakdown, accessible chart data and evidence
+  -  11 tests/companion-workflows.spec.ts:525:1 › K · privacy mode hides transcript, amounts, chart data and accessible labels
+  -  12 tests/companion-workflows.spec.ts:562:1 › L · mobile drawer, composer, keyboard, focus and themes
+  -  13 tests/companion-workflows.spec.ts:661:1 › M · export saved history, delete conversation and account, verify cleanup
+  ✓  15 tests/companion.spec.ts:14:1 › Companion resolves supported intent and calculates with integer paise (23ms)
+  ✓  16 tests/companion.spec.ts:42:1 › Companion education runs on mobile, clears the thread and masks questions (10.8s)
+  ✓  17 tests/imports.spec.ts:15:1 › statement review links a fuzzy duplicate and keeps one ledger expense (4.7s)
+  -  18 tests/intelligence-workflows.spec.ts:90:1 › C · insufficient Pulse: no composite, the missing information is explained
+  -  19 tests/intelligence-workflows.spec.ts:106:1 › B · provisional Pulse: exact score, 85% of the weight, missing goal component not counted as zero
+  -  20 tests/intelligence-workflows.spec.ts:128:1 › D · wellness simulation is hypothetical and changes nothing
+  -  21 tests/intelligence-workflows.spec.ts:145:1 › Extra · Pulse snapshots are idempotent, compared and deleted only after confirmation
+  -  22 tests/intelligence-workflows.spec.ts:174:1 › Extra · Pulse settings save with the reviewed revision; a stale form is rejected
+  -  23 tests/intelligence-workflows.spec.ts:195:1 › I · insights show evidence; read and dismiss persist; regeneration does not duplicate
+  -  24 tests/intelligence-workflows.spec.ts:225:1 › G · renewal estimates carry uncertainty labels; totals and price change match the ledger
+  -  25 tests/intelligence-workflows.spec.ts:245:1 › F · candidate confirmation needs review; a stale revision is rejected
+  -  26 tests/intelligence-workflows.spec.ts:265:1 › H · subscription simulation estimates savings and cancels nothing
+  -  27 tests/intelligence-workflows.spec.ts:281:1 › Extra · 'I cancelled it' records the person's own action only
+  -  28 tests/intelligence-workflows.spec.ts:296:1 › P · print-friendly report; export respects privacy mode
+  -  29 tests/intelligence-workflows.spec.ts:344:1 › L · schedule enable and disable; reports created and deleted with confirmation
+  -  30 tests/intelligence-workflows.spec.ts:366:1 › Extra · Overview summarises Pulse, insights and upcoming payments
+  -  31 tests/intelligence-workflows.spec.ts:380:1 › O · privacy mode masks Health Score figures, insight details and recurring amounts
+  -  32 tests/intelligence-workflows.spec.ts:398:1 › Extra · Companion Pulse and recurring cards are not money
+  -  33 tests/intelligence-workflows.spec.ts:429:1 › O · responsive layouts and mobile navigation at 320–1920 px
+  -  34 tests/intelligence-workflows.spec.ts:452:1 › O · dark theme, keyboard focus and accessibility (axe-core) on every new screen
+  -  35 tests/intelligence-workflows.spec.ts:495:1 › A · complete Pulse: every component measured, exact composite, 100% of the weight
+  -  36 tests/intelligence-workflows.spec.ts:519:1 › E · recurring detection shows the supporting transactions
+  -  37 tests/intelligence-workflows.spec.ts:533:1 › F · candidate management: correct the type, dismiss, decisions persist after reload
+  -  38 tests/intelligence-workflows.spec.ts:560:1 › J · weekly and monthly reports with history
+  -  39 tests/intelligence-workflows.spec.ts:578:1 › K · report comparison shows rupee, percent and percentage-point changes; partial periods are flagged
+  -  40 tests/intelligence-workflows.spec.ts:599:1 › M · Companion multi-domain what-if asks before double counting; Spend less shows both totals
+  -  41 tests/intelligence-workflows.spec.ts:633:1 › N · contextual follow-ups: spending → recurring → goal
+  -  42 tests/intelligence-workflows.spec.ts:651:1 › Extra · Gate A: a Companion proposal is reviewed, edited and confirmed; nothing changes before that
+  -  43 tests/intelligence-workflows.spec.ts:674:1 › Q · export, then account deletion removes every record from the database
+  -  44 tests/planning-workflows.spec.ts:78:1 › A · create a budget from a template with explicit review and confirmation
+  -  45 tests/planning-workflows.spec.ts:101:1 › B · budget overview shows Reference A figures and category status
+  -  46 tests/planning-workflows.spec.ts:121:1 › C · editing limits keeps the previous month's configuration
+  -  47 tests/planning-workflows.spec.ts:143:1 › D · adjustment simulation, explicit apply, and stale proposal rejection
+  -  48 tests/planning-workflows.spec.ts:172:1 › E · alerts appear once, can be marked read and dismissed
+  -  49 tests/planning-workflows.spec.ts:193:1 › F · pause, resume and archive a budget
+  -  50 tests/planning-workflows.spec.ts:208:1 › G · create a goal, reserve funds after review, see milestone
+  -  51 tests/planning-workflows.spec.ts:235:1 › H · over-allocation is blocked and a release returns funds
+  -  52 tests/planning-workflows.spec.ts:254:1 › I · a shortfall after spending is shown without automatic release
+  -  53 tests/planning-workflows.spec.ts:273:1 › J · emergency fund coverage and planner with insufficient history
+  -  54 tests/planning-workflows.spec.ts:291:1 › K · what-if simulators change nothing
+  -  55 tests/planning-workflows.spec.ts:315:1 › L · Companion budget and goal cards; change requests are never executed
+  -  56 tests/planning-workflows.spec.ts:343:1 › M · privacy mode hides budget and goal amounts
+  -  57 tests/planning-workflows.spec.ts:358:1 › N · responsive layouts at 320–1920 px and dark theme
+  -  58 tests/planning-workflows.spec.ts:390:1 › O · overview summary, keyboard access and accessible meters
+  ✓  59 tests/public.spec.ts:3:1 › registration validates accountable inputs without submitting (530ms)
+  ✓  60 tests/public.spec.ts:20:1 › login requires a valid email and a password (450ms)
+  ✓  61 tests/public.spec.ts:34:1 › dashboard redirects unauthenticated visitors (337ms)
+  ✓  14 tests/account.spec.ts:71:1 › verified account can resume onboarding, manage preferences, export, and delete (17.3s)
+  ✓  62 tests/public.spec.ts:39:1 › mobile landing navigation and demo labelling (713ms)
+  ✓  63 tests/public.spec.ts:54:1 › auth password visibility supports keyboard and preserves the entered value (466ms)
+
+  54 skipped
+  9 passed (19.9s)

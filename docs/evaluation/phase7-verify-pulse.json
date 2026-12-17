@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-17T10:04:43.839Z",
+  "suite": "pulse",
+  "today": "2026-12-17",
+  "passed": 5,
+  "total": 5,
+  "results": [
+    {
+      "suite": "pulse",
+      "name": "insufficient before any plan: debt, emergency, spending, goals unavailable",
+      "passed": true,
+      "ms": 23
+    },
+    {
+      "suite": "pulse",
+      "name": "D/E/F component references and provisional composite",
+      "passed": true,
+      "ms": 25
+    },
+    {
+      "suite": "pulse",
+      "name": "snapshot is idempotent per financial revision and becomes outdated after a change",
+      "passed": true,
+      "ms": 101
+    },
+    {
+      "suite": "pulse",
+      "name": "simulation is hypothetical and writes nothing",
+      "passed": true,
+      "ms": 39
+    },
+    {
+      "suite": "pulse",
+      "name": "owner isolation and history privacy controls",
+      "passed": true,
+      "ms": 283
+    }
+  ]
+}

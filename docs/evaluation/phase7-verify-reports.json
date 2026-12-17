@@ -1,0 +1,39 @@
+{
+  "generatedAt": "2026-12-17T10:04:46.930Z",
+  "suite": "reports",
+  "today": "2026-12-17",
+  "passed": 5,
+  "total": 5,
+  "results": [
+    {
+      "suite": "reports",
+      "name": "M: ₹40,000 / ₹14,500 / ₹25,500 → 63.75% savings, 72.50% budget, ₹5,500 left",
+      "passed": true,
+      "ms": 40
+    },
+    {
+      "suite": "reports",
+      "name": "report generation is idempotent",
+      "passed": true,
+      "ms": 8
+    },
+    {
+      "suite": "reports",
+      "name": "M: a correction marks the snapshot outdated and keeps it",
+      "passed": true,
+      "ms": 66
+    },
+    {
+      "suite": "reports",
+      "name": "month to date is labelled partial; future and oversized custom periods rejected",
+      "passed": true,
+      "ms": 47
+    },
+    {
+      "suite": "reports",
+      "name": "privacy export masks figures; schedule persists; owner isolation",
+      "passed": true,
+      "ms": 214
+    }
+  ]
+}

@@ -14,6 +14,9 @@ import { BudgetWorkspace } from "@/components/planning/budgets";
 import { GoalsWorkspace } from "@/components/planning/goals";
 import type { Category } from "@/lib/finance";
 import { dateToday } from "@/lib/finance";
+import { HealthScoreWorkspace } from "@/components/intelligence/pulse";
+import { InsightsWorkspace, type InsightTab } from "@/components/intelligence/insights";
+import type { InsightList, Methodology, Preferences, PulseSnapshot, PulseView, RecurringList, ReportList } from "@/components/intelligence/types";
 
 export default async function ModulePage({
   params,
@@ -84,6 +87,44 @@ export default async function ModulePage({
         funding={list.funding}
         categories={categories}
         hint={hint}
+      />
+    );
+  }
+  if (module === "health-score") {
+    const [pulse, history, methodology, preferences] = await Promise.all([
+      api<PulseView>("/pulse"),
+      api<PulseSnapshot[]>("/pulse/assessments"),
+      api<Methodology>("/pulse/methodology"),
+      api<Preferences>("/intelligence/preferences"),
+    ]);
+    return <HealthScoreWorkspace pulse={pulse} history={history} methodology={methodology} preferences={preferences} />;
+  }
+  if (module === "insights") {
+    const query = await searchParams;
+    const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
+    const tab: InsightTab = ["recurring", "reports"].includes(one(query.tab)) ? (one(query.tab) as InsightTab) : "feed";
+    const state = (["active", "unread", "dismissed", "all"] as const).find((value) => value === one(query.state)) ?? "active";
+    const kind = /^(?:spending|savings|budget|goal|recurring|wellness|data_quality)$/.test(one(query.kind)) ? one(query.kind) : "";
+    const selected = /^[a-f0-9-]{36}$/.test(one(query.id)) ? one(query.id) : null;
+    // Reading the feed first brings detection and insights up to date with the ledger.
+    await api("/recurring/detect", "POST", {}).catch(() => undefined);
+    await api("/insights/generate", "POST", {}).catch(() => undefined);
+    const [insights, recurring, reports, preferences] = await Promise.all([
+      api<InsightList>(`/insights?state=${state}${kind ? `&kind=${kind}` : ""}`),
+      api<RecurringList>("/recurring"),
+      api<ReportList>("/reports"),
+      api<Preferences>("/intelligence/preferences"),
+    ]);
+    return (
+      <InsightsWorkspace
+        tab={tab}
+        selected={selected}
+        state={state}
+        kind={kind}
+        insights={insights}
+        recurring={recurring}
+        reports={reports}
+        preferences={preferences}
       />
     );
   }

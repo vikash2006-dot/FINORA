@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-17T10:04:49.020Z",
+  "suite": "proposals",
+  "today": "2026-12-17",
+  "passed": 8,
+  "total": 8,
+  "results": [
+    {
+      "suite": "proposals",
+      "name": "Gate A: proposals need Companion consent",
+      "passed": true,
+      "ms": 5
+    },
+    {
+      "suite": "proposals",
+      "name": "Gate A: a budget proposal is built from the owner's records and writes nothing",
+      "passed": true,
+      "ms": 13
+    },
+    {
+      "suite": "proposals",
+      "name": "Gate A: confirm applies the edited value; a replay is idempotent; the stale proposal is refused",
+      "passed": true,
+      "ms": 32
+    },
+    {
+      "suite": "proposals",
+      "name": "Gate A: an ambiguous or unknown name asks for a choice instead of guessing",
+      "passed": true,
+      "ms": 10
+    },
+    {
+      "suite": "proposals",
+      "name": "Gate A: a goal allocation proposal names the funding account and its unallocated amount",
+      "passed": true,
+      "ms": 20
+    },
+    {
+      "suite": "proposals",
+      "name": "Gate A: another owner cannot confirm or read this owner's proposal targets",
+      "passed": true,
+      "ms": 21
+    },
+    {
+      "suite": "proposals",
+      "name": "Gate A: confirming the allocation reserves money; a second confirm of the same proposal is stale",
+      "passed": true,
+      "ms": 36
+    },
+    {
+      "suite": "proposals",
+      "name": "Gate A: the ledger is unchanged (budgets and allocations never post journals)",
+      "passed": true,
+      "ms": 10
+    }
+  ]
+}

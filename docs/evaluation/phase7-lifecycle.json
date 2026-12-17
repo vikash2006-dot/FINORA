@@ -1,0 +1,196 @@
+{
+  "generatedAt": "2026-12-17T09:44:02.678Z",
+  "passed": 30,
+  "total": 30,
+  "results": [
+    {
+      "name": "7.24 ledger unchanged · Pulse snapshot",
+      "passed": true,
+      "ms": 241
+    },
+    {
+      "name": "7.24 ledger unchanged · Pulse simulation",
+      "passed": true,
+      "ms": 226
+    },
+    {
+      "name": "7.24 ledger unchanged · recurring detection",
+      "passed": true,
+      "ms": 200
+    },
+    {
+      "name": "7.24 ledger unchanged · recurring confirm",
+      "passed": true,
+      "ms": 192
+    },
+    {
+      "name": "7.24 ledger unchanged · recurring simulation",
+      "passed": true,
+      "ms": 189
+    },
+    {
+      "name": "7.24 ledger unchanged · recurring 'I cancelled it'",
+      "passed": true,
+      "ms": 197
+    },
+    {
+      "name": "7.24 ledger unchanged · insight generation",
+      "passed": true,
+      "ms": 225
+    },
+    {
+      "name": "7.24 ledger unchanged · insight read",
+      "passed": true,
+      "ms": 219
+    },
+    {
+      "name": "7.24 ledger unchanged · monthly report",
+      "passed": true,
+      "ms": 233
+    },
+    {
+      "name": "7.24 ledger unchanged · weekly report",
+      "passed": true,
+      "ms": 361
+    },
+    {
+      "name": "7.24 ledger unchanged · report export (privacy)",
+      "passed": true,
+      "ms": 190
+    },
+    {
+      "name": "7.24 ledger unchanged · report schedule",
+      "passed": true,
+      "ms": 208
+    },
+    {
+      "name": "7.24 ledger unchanged · preferences change",
+      "passed": true,
+      "ms": 198
+    },
+    {
+      "name": "7.24 ledger unchanged · Companion read",
+      "passed": true,
+      "ms": 218
+    },
+    {
+      "name": "7.24 ledger unchanged · Companion workflow",
+      "passed": true,
+      "ms": 397
+    },
+    {
+      "name": "7.24 ledger unchanged · proposal build (not confirmed)",
+      "passed": true,
+      "ms": 189
+    },
+    {
+      "name": "7.24 ledger unchanged · spend-less simulation",
+      "passed": true,
+      "ms": 202
+    },
+    {
+      "name": "7.22 consent revoked during a workflow: the workflow finishes or is refused; later reads are refused",
+      "passed": true,
+      "ms": 61,
+      "detail": {
+        "inflight": 409,
+        "after": 403
+      }
+    },
+    {
+      "name": "7.22 regrant restores access with a new consent version; old runs stay unusable",
+      "passed": true,
+      "ms": 102
+    },
+    {
+      "name": "7.22 duplicate jobs: concurrent report, detection and Pulse requests create no duplicates",
+      "passed": true,
+      "ms": 313,
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "name": "7.22 report deleted while being refreshed: no orphan, no error, one consistent outcome",
+      "passed": true,
+      "ms": 98,
+      "detail": {
+        "refresh": 200,
+        "removal": 200,
+        "rows": 0
+      }
+    },
+    {
+      "name": "7.22 a due schedule runs once; disabling it stops runs",
+      "passed": true,
+      "ms": 9534
+    },
+    {
+      "name": "7.22 browser disconnect: an aborted workflow leaves no completed run and the next one works",
+      "passed": true,
+      "ms": 1622
+    },
+    {
+      "name": "7.22 provider timeout: the request ends within its deadline without partial results",
+      "passed": true,
+      "ms": 8220,
+      "detail": {
+        "status": 409,
+        "ms": 8022
+      }
+    },
+    {
+      "name": "7.22 late provider response: callbacks after the deadline are refused",
+      "passed": true,
+      "ms": 13038,
+      "detail": {
+        "status": 409,
+        "late": [
+          403
+        ]
+      }
+    },
+    {
+      "name": "7.22 process restart mid-workflow: nothing stuck, no duplicate scheduled report, reads work",
+      "passed": true,
+      "ms": 4328,
+      "detail": {
+        "stuckRunsBeforeExpiry": 9
+      }
+    },
+    {
+      "name": "7.23 export includes Phase 7 records and Companion history; excludes secrets and internals",
+      "passed": true,
+      "ms": 38,
+      "detail": {
+        "bytes": 56896
+      }
+    },
+    {
+      "name": "7.23 an expired report is unreachable at once and physically purged",
+      "passed": true,
+      "ms": 679
+    },
+    {
+      "name": "7.23 an expired insight is hidden at once and purged after its grace period",
+      "passed": true,
+      "ms": 1860
+    },
+    {
+      "name": "7.22 account deletion removes every Phase 7 row of the lifecycle user",
+      "passed": true,
+      "ms": 577
+    }
+  ]
+}

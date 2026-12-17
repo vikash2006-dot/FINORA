@@ -934,3 +934,96 @@
 .plan-sim select[multiple] { min-block-size: 6rem; }
 .plan-overview { margin-top: 0; }
 .plan-empty .button { justify-self: start; }
+
+/* Phase 7 · Health Score and Insights */
+.intel-stack { gap: 1.25rem; }
+.intel-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+.intel-hero h2 { margin: 0; }
+.intel-hero-text { flex: 1 1 16rem; display: grid; gap: .35rem; }
+.intel-hero-text p { margin: 0; }
+.intel-band { font-size: 1.25rem; font-weight: 650; }
+.intel-ring { position: relative; margin: 0; flex: none; }
+.intel-ring svg { inline-size: 100%; block-size: 100%; }
+.intel-ring-track { fill: none; stroke: var(--subtle); stroke-width: 9; }
+.intel-ring-value { fill: none; stroke: var(--brand); stroke-width: 9; stroke-linecap: round; transition: stroke-dasharray .4s ease; }
+.intel-ring-value[data-tone="approaching"] { stroke: var(--warning); }
+.intel-ring-value[data-tone="over"] { stroke: var(--danger); }
+.intel-ring figcaption { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.intel-ring strong { font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.intel-ring small { color: var(--muted); font-size: .8rem; }
+.intel-components, .intel-feed, .intel-recurring { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.intel-components { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.intel-component, .intel-insight { border: 1px solid var(--border); border-radius: .9rem; padding: .9rem; display: grid; gap: .55rem; align-content: start; background: var(--panel, transparent); }
+.intel-component h3, .intel-insight h3 { margin: 0; font-size: 1rem; }
+.intel-component[data-status="unavailable"] { border-style: dashed; }
+.intel-component-score { margin: 0; font-variant-numeric: tabular-nums; }
+.intel-component-score strong { font-size: 1.5rem; }
+.intel-metrics { display: grid; gap: .3rem; margin: 0; }
+.intel-metrics div { display: flex; justify-content: space-between; gap: .75rem; font-size: .85rem; }
+.intel-metrics dt { color: var(--muted); }
+.intel-metrics dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
+.intel-details summary { cursor: pointer; color: var(--accent); font-size: .9rem; min-block-size: 32px; display: flex; align-items: center; }
+.intel-details summary h2 { display: inline; margin: 0; font-size: 1.1rem; }
+.intel-method > summary { list-style: none; cursor: pointer; }
+.intel-actions { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; font-size: .9rem; }
+.intel-scenario { margin-top: 1rem; }
+.intel-history-chart { block-size: 8rem; }
+.intel-compare { margin-top: 1rem; }
+.intel-settings { flex-direction: column; }
+.intel-tabs { display: flex; flex-wrap: wrap; gap: .4rem; border-bottom: 1px solid var(--border); padding-bottom: .5rem; }
+.intel-tabs a { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .9rem; border-radius: 999px; color: var(--muted); text-decoration: none; min-block-size: 44px; border: 1px solid transparent; }
+.intel-tabs a:hover { color: var(--ink); border-color: var(--border); }
+.intel-tabs a[aria-current="page"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.intel-count { display: inline-grid; place-items: center; min-inline-size: 1.4rem; block-size: 1.4rem; padding: 0 .35rem; border-radius: 999px; background: var(--brand); color: #0b1120; font-size: .75rem; font-weight: 700; }
+.intel-insight[data-priority="attention"] { border-inline-start: 4px solid var(--warning); }
+.intel-insight[data-priority="important"] { border-inline-start: 4px solid var(--danger); }
+.intel-insight[data-priority="positive"] { border-inline-start: 4px solid var(--brand); }
+.intel-insight[data-state="dismissed"], .intel-insight[data-state="superseded"], .intel-insight[data-state="expired"] { opacity: .75; }
+.intel-insight p { margin: 0; }
+.intel-insight h3 { display: flex; align-items: center; gap: .45rem; }
+.intel-dot { inline-size: .55rem; block-size: .55rem; border-radius: 50%; background: var(--brand); flex: none; }
+.intel-filters { max-inline-size: 32rem; }
+.intel-split { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+.intel-recurring li { display: flex; align-items: stretch; gap: .5rem; }
+.intel-pick { display: grid; place-items: center; min-inline-size: 44px; }
+.intel-pick input { inline-size: 1.1rem; block-size: 1.1rem; }
+.intel-recurring-row { flex: 1; min-inline-size: 0; display: flex; justify-content: space-between; align-items: center; gap: .75rem; text-align: start; padding: .7rem .85rem; border: 1px solid var(--border); border-radius: .8rem; background: transparent; color: inherit; font: inherit; cursor: pointer; min-block-size: 44px; }
+.intel-recurring-row:hover { border-color: color-mix(in srgb, var(--brand) 50%, var(--border)); }
+.intel-recurring-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.intel-recurring li[data-selected="true"] .intel-recurring-row { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+.intel-recurring-name, .intel-recurring-amount { display: grid; gap: .15rem; min-inline-size: 0; }
+.intel-recurring-name strong { overflow-wrap: anywhere; }
+.intel-recurring-amount { text-align: end; font-variant-numeric: tabular-nums; font-weight: 600; }
+.intel-simulate { margin-top: 1rem; display: grid; gap: .75rem; justify-items: start; }
+.intel-detail .plan-figures, .intel-report .plan-figures { margin-block: .75rem; }
+.intel-report-grid { display: grid; gap: .5rem 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.intel-report-grid p { margin: 0; }
+.intel-overview { margin-top: 0; }
+.intel-overview-score { display: flex; align-items: center; gap: 1rem; }
+.intel-overview-score p { margin: 0; }
+@media (max-width: 420px) {
+  .intel-ring { inline-size: 132px !important; block-size: 132px !important; }
+  .intel-ring strong { font-size: 2rem; }
+  .intel-recurring-row { flex-direction: column; align-items: flex-start; }
+  .intel-recurring-amount { text-align: start; }
+}
+
+/* Phase 7 · Gate A Companion proposal card */
+.proposal-card { border: 1px solid var(--brand); border-radius: .75rem; padding: .85rem; background: var(--subtle); display: grid; gap: .55rem; }
+.proposal-card h3 { margin: 0; font-size: 1rem; }
+.proposal-card p { margin: 0; }
+.proposal-card .button { justify-self: start; }
+
+/* Phase 7 · print-friendly report: only the open report, no navigation or controls. */
+@media print {
+  .sidebar, .dash-header, .intel-tabs, .intel-report-actions, .plan-confirm-box, nav, .button-row button { display: none !important; }
+  .dashboard-shell, .premium-shell { display: block !important; background: #fff !important; }
+  main:has(.intel-report) .finance-panel:not(.intel-report),
+  main:has(.intel-report) > :not(:has(.intel-report)):not(.intel-report) { display: none !important; }
+  main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .intel-report { box-shadow: none !important; border: 0 !important; color: #000 !important; background: #fff !important; }
+  .intel-report section, .intel-report table, .intel-report li { break-inside: avoid; }
+  a[href]::after { content: none !important; }
+}
+.intel-reclassify { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
+.intel-reclassify .field { min-inline-size: min(100%, 16rem); }

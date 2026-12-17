@@ -24,6 +24,9 @@ export function formatMetric(metric: Pick<Metric, "value" | "unit">) {
     return signed(metric.value) + " percentage points";
   if (metric.unit === "months")
     return signed(metric.value).replace(/\.00$/, "") + " months";
+  // Scores and counts are not money.
+  if (metric.unit === "score") return signed(metric.value) + " / 100";
+  if (metric.unit === "count") return signed(metric.value).replace(/\.00$/, "");
   return inr(metric.value);
 }
 const signed = (value: string) =>
@@ -52,6 +55,10 @@ const headings: Record<CardKind, string> = {
   budget: "Monthly budget",
   budgetCategories: "Budget categories",
   goals: "Goals",
+  pulse: "FINORA Pulse",
+  recurring: "Recurring payments",
+  insights: "Insights",
+  report: "Report",
   metrics: "Recorded figures",
 };
 
@@ -348,6 +355,16 @@ export function FinancialCard({
           <Link href="/dashboard/goals">Open Goals</Link>.
         </p>
       )}
+      {(kind === "pulse" || kind === "recurring" || kind === "insights" || kind === "report") && (
+        <p className="companion-note">
+          {reply.limitation}{" "}
+          <Link href={kind === "pulse" ? "/dashboard/health-score" : kind === "recurring" ? "/dashboard/insights?tab=recurring" : kind === "report" ? "/dashboard/insights?tab=reports" : "/dashboard/insights"}>
+            {kind === "pulse" ? "Open Health Score" : kind === "recurring" ? "Review recurring payments" : kind === "report" ? "Open reports" : "Open Insights"}
+          </Link>
+          .{kind === "pulse" && " FINORA Pulse is not a credit score."}
+          {kind === "recurring" && " FINORA never cancels a subscription for you."}
+        </p>
+      )}
       {kind === "utilization" && (
         <p className="companion-note">
           Cards without a recorded credit limit are left out. FINORA does not
@@ -386,6 +403,10 @@ export function suggestedQuestions(reply: FinancialReply) {
     budget: ["Which budget categories are over the limit?", "Show my goal progress"],
     budgetCategories: ["How much budget is left this month?"],
     goals: ["How much should I save each month for my goals?", "How is my emergency fund?"],
+    pulse: ["What is pulling my health score down?", "Show my Pulse history"],
+    recurring: ["Which subscriptions renew soon?", "Did any subscription get more expensive?"],
+    insights: ["Anything unusual in my spending?", "Why did my savings change?"],
+    report: ["Compare last month with the month before", "What changed in my savings?"],
     metrics: ["What is my net worth?"],
   };
   return reply.clarification ? [] : (map[kind] ?? []);
