@@ -3,8 +3,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function proxy(request: NextRequest) {
-  const restrictedPreview =
-    process.env.VERCEL === "1" || process.env.FINORA_RESTRICTED_PREVIEW === "1";
+  // The extra preview password gate is opt-in. Without it, visitors reach
+  // FINORA's own sign-in, which still protects every user's data.
+  const restrictedPreview = process.env.FINORA_RESTRICTED_PREVIEW === "1";
   if (restrictedPreview) {
     const user = process.env.FINORA_PREVIEW_USER;
     const password = process.env.FINORA_PREVIEW_PASSWORD;
